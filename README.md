@@ -11,31 +11,49 @@ The proven consecutive terms, n=1,...,25, are
 0,4,6,8,11,18,28,32,43,53,63,76,88,102,119,134,151,170,188,210,230,251,276,299,325
 ```
 
-Also exact: C(31)=497, C(32)=528, C(33)=562, C(39)=782.
-The next open term satisfies 349 ≤ C(26) ≤ 352.
+Also exact for n ≤ 50: 29, 31, 32, 33, and every n from 35 through 50
+(45 of 50 sizes exact). Only five unresolved sizes remain in all of ℕ:
+`26 (350..352)`, `27 (375..378)`, `28 (406..407)`, `30 (464..465)`, and
+`34 (596..597)`.
 
 ![All 25 proven optima](docs/optima_1_25.svg)
 
 [Open the full-resolution vector plate](docs/optima_1_25.svg).
 
-## Bounds and constructions
+## Complete all-n closed solution
 
-For every n ≥ 14,
+For **every** integer n ≥ 35,
 
 ```text
-C(n) ≤ floor((4n² + 5n − d[n mod 8])/8),
-d = [26,23,18,23,20,23,26,11].
+C(n) = floor((4n² + 5n − d[n mod 8])/8),
+d = [26,23,18,23,20,23,26,19].
 ```
 
-This is an upper bound, not an exact formula. Intersect it with the published
-unrestricted still-life maximum where available; finite exclusions improve
-five sizes. Matching connected boards establish all exact values listed above.
+- **Upper bound (all n ≥ 14)**: proved by depth-4 boundary automata (all
+  residues), depth-5 (residue 5), and sound depth-6 lifted ring certificates
+  for residue 0 ([corrected_depth6_ring_certificate.json](certificates/upper_bounds/corrected_depth6_ring_certificate.json))
+  and residue 7 ([residue7_depth6_ring_certificate.json](certificates/upper_bounds/residue7_depth6_ring_certificate.json),
+  [certify_residue7_depth6_ring.py](scripts/boundary/certify_residue7_depth6_ring.py)),
+  intersected with the unrestricted maximum and five finite closures
+  (n = 14, 17, 18, 19, 22).
+- **Matching lower bound (all n ≥ 35)**: sixteen finitely certified period-16
+  9-macrotile families
+  ([data/period16_families.json](data/period16_families.json),
+  [scripts/period16_generator.py](scripts/period16_generator.py),
+  [certificates/claims/period16_all_n_certificate.json](certificates/claims/period16_all_n_certificate.json)),
+  built around a single transpose-symmetric 16 × 16 zero-wastage connected bulk
+  (128/256 live cells) and zero-wastage adapters to optimal charge-6 edges,
+  match the exact upper bound with **zero gap in all 16 residues mod 16**
+  (together with the 12 verified bridge boards in `constructions/bridge/`).
+- **Exact second-order asymptotics**: `C(n) = n²/2 + (5/8)n + O(1)` for all n.
 
-The repository also contains pond, capped period-eight brick, and period-54
-lower-bound generators. The period-54 family has
-C(100+54k) ≥ (100+54k)²/2 + 26k + 51 for every k ≥ 0. These families are not
-claimed optimal. See [the mathematics and formulas](docs/MATHEMATICS.md),
-[all bounds through 50](docs/RESULTS.md), and the [proof index](data/proof_index.json).
+Every one of the 16 families is certified for all repetition counts k ≥ 1 via
+`k = 2` full dead-ring stability and `R = 1` (30-context) local macrotile
+connectivity. The repository also retains earlier pond, capped period-8 brick,
+and period-54 lower-bound generators. See
+[the mathematics and formulas](docs/MATHEMATICS.md),
+[all bounds through 50](docs/RESULTS.md), and the
+[proof index](data/proof_index.json).
 
 ## Verify
 
@@ -44,6 +62,7 @@ Use Python 3.11+, NumPy, and a C++20 compiler for row-proof regeneration.
 ```sh
 python -m pip install -r requirements.txt
 python -B scripts/audit_release.py --replay-small
+python -B scripts/period16_generator.py --certify
 ```
 
 This checks all 49 boards with two verifiers, the bound ledger, certificates,

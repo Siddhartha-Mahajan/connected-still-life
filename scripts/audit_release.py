@@ -101,7 +101,8 @@ def compact_audit():
             expected = min(expected, {14:102,17:151,18:170,19:188,22:251}.get(n,expected))
             require(upper == expected, f"upper arithmetic n={n}")
     exact = [r["n"] for r in rows if r["exact"]]
-    require(exact == ledger["known_exact_indices"] == list(range(1,26))+[31,32,33,39], "exact indices")
+    expected_exact = list(range(1,26)) + [29,31,32,33] + list(range(35,51))
+    require(exact == ledger["known_exact_indices"] == expected_exact, "exact indices")
     prefix = [r["lower_bound"] for r in rows[:25]]
     require(prefix == ledger["exact_prefix"] and ledger["exact_prefix_end"] == 25, "exact prefix")
     bfile = [list(map(int,line.split())) for line in (ROOT / "data/exact_prefix.txt").read_text().splitlines()]
@@ -129,6 +130,16 @@ def compact_audit():
     brick = load("certificates/claims/brick8_certificate.json")
     require(brick["accepted"] and brick["covers_every_n_at_least"] == 10 and set(brick["residues"]) == set(map(str,range(8))), "brick family scope")
     require(all(all(r["checks"].values()) for r in brick["residues"].values()), "brick finite proof obligations")
+    r7 = load("certificates/upper_bounds/residue7_depth6_ring_certificate.json")
+    require(r7["certified"] and r7["all_finite_bases_excluded"] and r7["d5_matrix_recurrence_verified"] and r7["d6_matrix_recurrence_verified"], "residue 7 depth-six upper certificate")
+    p16 = load("certificates/claims/period16_all_n_certificate.json")
+    require(p16["accepted"] and p16["covers_all_residues_mod_16"] and set(p16["residues"]) == set(map(str,range(16))), "period16 family scope")
+    require(p16["exact_U_residues_mod_8"] == list(range(8)) and p16["gap1_residues_mod_8"] == [], "period16 exact all-residue match")
+    for bpath in sorted((ROOT / "constructions/bridge").glob("n*.json")):
+        bpay = json.loads(bpath.read_text())
+        ba = verify_file(bpath)
+        bb = verify_grid(bpay["grid"], claimed_cells=bpay["claimed_cells"])
+        require(ba.valid and bb.valid and ba.n == bb.n == bpay["n"] and ba.population == bb.population == bpay["claimed_cells"], f"bridge {bpath.name}")
     proof_index = load("data/proof_index.json")
     require([r["n"] for r in proof_index["exact_values"]] == exact, "proof index coverage")
     for row in proof_index["exact_values"]:

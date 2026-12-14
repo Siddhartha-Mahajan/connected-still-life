@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     ledger = json.loads((ROOT/"data/bounds.json").read_text())
     common = [f"certificates/upper_bounds/{name}.json" for name in
-              ("depth4_ring_certificate","depth5_ring_certificate","corrected_depth6_ring_certificate")]
+              ("depth4_ring_certificate","depth5_ring_certificate","corrected_depth6_ring_certificate","residue7_depth6_ring_certificate")]
     exact = []
     for row in ledger["bounds"]:
         if not row["exact"]: continue

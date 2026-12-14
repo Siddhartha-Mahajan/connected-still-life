@@ -1,0 +1,109 @@
+{
+  "all_finite_bases_excluded": true,
+  "certified": true,
+  "consequence": "C(n) <= U_4(n) - 1 = floor((4n^2 + 5n - 19)/8) for all n >= 23 with n mod 8 == 7",
+  "d5_matrix_recurrence_verified": true,
+  "d6_matrix_recurrence_verified": true,
+  "domain": "n >= 23 and n mod 8 == 7",
+  "file_sha256": {
+    "scripts/boundary/certify_residue7_depth6_ring.py": "fa14f8fef03986fa458553ef006503eda06e8492da5cb3ea6bb03407a9ec1a2c"
+  },
+  "matrix_recurrence_pair": [
+    47,
+    55
+  ],
+  "record_sha256_excluding_this_field": "e6f06730bdd8199f3635d07ee027f4246a7c36dc434b4447144e241b873ab589",
+  "rows": [
+    {
+      "d5_patches": 34,
+      "d5_path_matrix_plus_3_from_n_minus_8": false,
+      "d6_corner_transitions": 108,
+      "d6_edges": 1968,
+      "d6_graph_and_path_matrix_plus_3_from_n_minus_8": false,
+      "d6_nodes": 707,
+      "d6_patches": 188,
+      "d6_paths_sha256": "c3f3a68791d85cb81ad3891240db078ae252585e75f1b07851d26d240860774e",
+      "d6_sources": 67,
+      "depth4_wastage_target": 42,
+      "depth6_minimum_four_cycle": 45,
+      "n": 23,
+      "target_excluded": true
+    },
+    {
+      "d5_patches": 34,
+      "d5_path_matrix_plus_3_from_n_minus_8": false,
+      "d6_corner_transitions": 108,
+      "d6_edges": 2168,
+      "d6_graph_and_path_matrix_plus_3_from_n_minus_8": false,
+      "d6_nodes": 743,
+      "d6_patches": 188,
+      "d6_paths_sha256": "5e5f4ed2f802e83fa26b75a3f9406f9775f536e4af7930832a28f3bc8f85d34f",
+      "d6_sources": 67,
+      "depth4_wastage_target": 54,
+      "depth6_minimum_four_cycle": 57,
+      "n": 31,
+      "target_excluded": true
+    },
+    {
+      "d5_patches": 34,
+      "d5_path_matrix_plus_3_from_n_minus_8": false,
+      "d6_corner_transitions": 108,
+      "d6_edges": 2202,
+      "d6_graph_and_path_matrix_plus_3_from_n_minus_8": false,
+      "d6_nodes": 759,
+      "d6_patches": 188,
+      "d6_paths_sha256": "d006d491c8111f2d41f4f7f26a6c7444871ac22f32f16896d6c5674080e84e70",
+      "d6_sources": 67,
+      "depth4_wastage_target": 66,
+      "depth6_minimum_four_cycle": 69,
+      "n": 39,
+      "target_excluded": true
+    },
+    {
+      "d5_patches": 34,
+      "d5_path_matrix_plus_3_from_n_minus_8": false,
+      "d6_corner_transitions": 108,
+      "d6_edges": 2202,
+      "d6_graph_and_path_matrix_plus_3_from_n_minus_8": false,
+      "d6_nodes": 759,
+      "d6_patches": 188,
+      "d6_paths_sha256": "35b846bf197c5cfdfefef2c4e52e4bccad9fd2a20769daea6f3c00e3a4fb4929",
+      "d6_sources": 67,
+      "depth4_wastage_target": 78,
+      "depth6_minimum_four_cycle": 81,
+      "n": 47,
+      "target_excluded": true
+    },
+    {
+      "d5_patches": 34,
+      "d5_path_matrix_plus_3_from_n_minus_8": true,
+      "d6_corner_transitions": 108,
+      "d6_edges": 2202,
+      "d6_graph_and_path_matrix_plus_3_from_n_minus_8": true,
+      "d6_nodes": 759,
+      "d6_patches": 188,
+      "d6_paths_sha256": "84514eb733ef334936a071f9e45836b52258fb3ed61985534d0bf596492c4bed",
+      "d6_sources": 67,
+      "depth4_wastage_target": 90,
+      "depth6_minimum_four_cycle": 93,
+      "n": 55,
+      "target_excluded": true
+    },
+    {
+      "d5_patches": 34,
+      "d5_path_matrix_plus_3_from_n_minus_8": true,
+      "d6_corner_transitions": 108,
+      "d6_edges": 2202,
+      "d6_graph_and_path_matrix_plus_3_from_n_minus_8": true,
+      "d6_nodes": 759,
+      "d6_patches": 188,
+      "d6_paths_sha256": "68fb4f37e59e96cbee4db6cb29d6b85355086a5f45fff7a6fcf71246c44dcffe",
+      "d6_sources": 67,
+      "depth4_wastage_target": 102,
+      "depth6_minimum_four_cycle": 105,
+      "n": 63,
+      "target_excluded": true
+    }
+  ],
+  "schema": "residue7-depth6-ring-certificate-v1"
+}

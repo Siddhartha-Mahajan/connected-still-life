@@ -117,10 +117,10 @@ def depth5_residue5_upper(n: int) -> int:
     return depth4_corner_ring_upper(n) - 1
 
 
-# Phases 030, 031, and 033 together prove the user-supplied candidate
-# U3(n)-1 in all eight residues.  The vector is the depth-three vector plus
-# eight because subtracting one commutes with the floor.
-ALL_RESIDUE_CONNECTED_CHARGE = (26, 23, 18, 23, 20, 23, 26, 11)
+# Depth-four (all residues), depth-five (residue 5), and depth-six lifted
+# ring certificates (residues 0 and 7) together prove this bound for all n>=14
+# (at n=15, M(15)=119 also matches charge 19).
+ALL_RESIDUE_CONNECTED_CHARGE = (26, 23, 18, 23, 20, 23, 26, 19)
 
 
 def all_residue_connected_upper(n: int) -> int:
