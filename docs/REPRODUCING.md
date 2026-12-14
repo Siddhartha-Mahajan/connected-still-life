@@ -13,11 +13,13 @@ python -B scripts/audit_release.py --replay-small
 python -m pytest -q
 ```
 
-The first checks 49 boards with both verifiers, all bounds and exact values,
-certificate consistency, n=22 source/preceding-layer hashes and the terminal
-endpoint contradiction, and the full file manifest. The second additionally
-compiles and completely regenerates the n=5,8,10,11 row proofs. Reports and
-executables go under ignored `build/`. It does not replay the larger searches.
+The first checks all 49 nonempty ledger boards (`n=2..50`) and all 12 bridge
+boards (`constructions/bridge/`) with both verifiers, all 50 exact ledger values,
+certificate consistency, n=22 and n=26,27,28,34 terminal contradictions, the
+residue-7 depth-6 and period-16 all-n certificates, and the full file manifest.
+The second additionally compiles and completely regenerates the n=5,8,10,11 row
+proofs. Reports and executables go under ignored `build/`. It does not replay
+the larger searches.
 
 Individual commands:
 
@@ -43,6 +45,7 @@ python -B scripts/replay_computations.py n17
 python -B scripts/replay_computations.py n18
 python -B scripts/replay_computations.py n19
 python -B scripts/replay_computations.py n22-fast
+python -B scripts/replay_computations.py late-transients
 ```
 
 Add `--list` to inspect the commands. These are full enumerations and can
@@ -65,13 +68,16 @@ documented n=22 drivers, not internal helper modules as standalone programs.
 python -B scripts/construction_families.py pond --n 31 --output build/pond31.json
 python -B scripts/construction_families.py brick8 --n 50 --output build/brick50.json
 python -B scripts/period54_family.py --k 1 --output build/period54_n154.json
+python -B scripts/period16_generator.py --n 100 --output build/period16_n100.json
+python -B scripts/period16_generator.py --certify
 python -B scripts/certify_brick_family.py
 python -B scripts/replay_computations.py families
 ```
 
 The family group checks finite local certificates and regressions through
-n=80 for ponds/bricks and k=8 for period-54. The all-size claims depend on the
-finite motif and connectivity proofs, not regression alone.
+n=80 for ponds/bricks, k=8 for period-54, and all 16 residues mod 16 plus
+finite bridge witnesses for the optimal period-16 all-n generator. The all-size
+claims depend on the finite motif and connectivity proofs, not regression alone.
 
 ## Repository maintenance
 

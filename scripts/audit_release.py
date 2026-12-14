@@ -69,6 +69,27 @@ def n22_check():
             "terminal_intersection": 0, "full_enumeration_replayed": False}
 
 
+def late_transients_check():
+    verifier = module("scripts/closures/certify_late_transients.py", "release_late_transients")
+    expected = {
+        26: (351, 352, 48, 7),
+        27: (377, 378, 54, 9),
+        28: (406, 407, 52, 14),
+        34: (596, 597, 60, 17),
+    }
+    checked = {}
+    for n, (opt_pop, excl_pop, target_w, term_d) in expected.items():
+        record = load(f"certificates/exact_closures/n{n}/population{excl_pop}_exclusion.json")
+        scope = record["scope"]
+        require((scope["n"], scope["proved_optimum"], scope["target_population_excluded"], scope["target_wastage"], scope["terminal_depth"])
+                == (n, opt_pop, excl_pop, target_w, term_d), f"n{n} closure scope")
+        stages = record["stages"]
+        require([s["depth"] for s in stages] == list(range(5, term_d + 1)), f"n{n} stage depths")
+        require(all(s["target_survives"] for s in stages[:-1]) and not stages[-1]["target_survives"], f"n{n} stage survival flags")
+        checked[str(n)] = verifier.verify_terminal_certificate(record)
+    return checked
+
+
 def compact_audit():
     for path in (ROOT/"certificates").rglob("*.json"):
         record = json.loads(path.read_text())
@@ -98,13 +119,13 @@ def compact_audit():
             checked.append({"n": n, "population": lower, "sha256": digest(path), "two_verifiers_accept": True})
         if n >= 14:
             expected = min(ORDINARY_MAXIMUM[n], all_residue_connected_upper(n))
-            expected = min(expected, {14:102,17:151,18:170,19:188,22:251}.get(n,expected))
+            expected = min(expected, {14:102,17:151,18:170,19:188,22:251,26:351,27:377,28:406,34:596}.get(n,expected))
             require(upper == expected, f"upper arithmetic n={n}")
     exact = [r["n"] for r in rows if r["exact"]]
-    expected_exact = list(range(1,26)) + [29,31,32,33] + list(range(35,51))
+    expected_exact = list(range(1,51))
     require(exact == ledger["known_exact_indices"] == expected_exact, "exact indices")
-    prefix = [r["lower_bound"] for r in rows[:25]]
-    require(prefix == ledger["exact_prefix"] and ledger["exact_prefix_end"] == 25, "exact prefix")
+    prefix = [r["lower_bound"] for r in rows[:50]]
+    require(prefix == ledger["exact_prefix"] and ledger["exact_prefix_end"] == 50, "exact prefix")
     bfile = [list(map(int,line.split())) for line in (ROOT / "data/exact_prefix.txt").read_text().splitlines()]
     require(bfile == [[i+1,v] for i,v in enumerate(prefix)], "b-file")
     structural = module("scripts/audit_structural_certificates.py", "release_structural").build()
@@ -146,11 +167,12 @@ def compact_audit():
         require(row["value"] == rows[row["n"]-1]["lower_bound"], "proof index value")
         for path in row["evidence_files"]:
             require((ROOT/path).is_file(), f"missing evidence {path}")
-    return {"accepted": True, "scope": "current witnesses, bounds arithmetic, retained certificate consistency, n22 terminal relation",
+    return {"accepted": True, "scope": "current witnesses, bounds arithmetic, retained certificate consistency, n22 and late-transient terminal relations",
             "does_not_replay_all_exhaustive_searches": True, "witnesses": checked,
-            "exact_indices": exact, "prefix_end": 25,
+            "exact_indices": exact, "prefix_end": 50,
             "structural": structural, "n13": row13, "n17": n17,
-            "n18_certificate_reassembled": True, "n19_record_checked": True, "n22": n22_check()}
+            "n18_certificate_reassembled": True, "n19_record_checked": True,
+            "n22": n22_check(), "late_transients": late_transients_check()}
 
 
 def manifest_check():
@@ -181,7 +203,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
     print(json.dumps({"accepted": True, "witnesses": len(report["witnesses"]), "exact_values": len(report["exact_indices"]),
-                      "prefix_end":25, "manifest_files":report["manifest_files_checked"], "small_proofs_replayed":args.replay_small}))
+                      "prefix_end":50, "manifest_files":report["manifest_files_checked"], "small_proofs_replayed":args.replay_small}))
 
 
 if __name__ == "__main__":

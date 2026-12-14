@@ -26,8 +26,8 @@ still lifes, including disconnected ones, gives a valid upper relaxation.
 | 5 | Block-free maximum 12; all 16 maximizing boards have two components |
 | 8 | Block-free maximum 33; eight maximizing boards have two components and sixteen have three |
 | 10,11,13 | Complete block-free row-DP maxima 53,63,88 match connected witnesses |
-| 16,21,24,25,32,33 | Connected witness meets the general bound below |
-| 14,17,18,19,22 | Complete finite boundary exclusions sharpen the general bound |
+| 16,21,24,25,29,30,32,33 and all n≥35 | Connected witness / period-16 generator meets the general bound below |
+| 14,17,18,19,22,26,27,28,34 | Complete finite boundary exclusions sharpen the general bound |
 
 The row DP records the previous two row masks. Successor rows are generated
 exhaustively, requiring stability of the middle row and side-exterior cells
@@ -45,10 +45,12 @@ For every n≥14, define
 
 ```text
 U(n) = floor((4n² + 5n − d[n mod 8])/8),
-d = [26,23,18,23,20,23,26,11].
+d = [26,23,18,23,20,23,26,19].
 ```
 
-Then C(n)≤U(n). Intersect with the unrestricted maximum M(n) where known.
+Then C(n)≤U(n) for every n≥14 (using M(15)=119 at n=15, since the depth-6 lift
+for residue 7 requires straight side length L_6=n−12>0 and applies to all
+n≥23 with n≡7 mod 8). Intersect with the unrestricted maximum M(n) where known.
 The implementation is `scripts/boundary/upper_bounds.py` and the finite
 certificates are in `certificates/upper_bounds/`.
 
@@ -58,17 +60,17 @@ states. Four side-and-corner transfers form a directed closed walk. Ignoring
 the unconstrained interior relaxes the problem, so the minimum boundary charge
 is a lower bound on W and hence gives an upper bound on population P.
 
-Depth four gives residues 1,2,3,4,6,7; depth five sharpens residue 5; the
-depth-six equality lift handles residue 0. The certificates include finite
-bases and exact min-plus matrix equalities. An equality T^(k+8)=T^k+3 propagates
-to all larger powers by multiplying by T: this is not extrapolation from a
-finite list of scalar observations. For residue 0 the finite bases are
-n=16,24,32,40.
+Depth four gives residues 1,2,3,4,6; depth five sharpens residue 5; the
+depth-six equality lift handles residue 0 (`n=16,24,32,40`); and the sound
+positive-slack depth-six lift (`scripts/boundary/certify_residue7_depth6_ring.py`)
+sharpens residue 7 from d_7=11 to d_7=19 (`n=23,31,39,47,55`, with exact
+restricted min-plus matrix recurrence D_6[L+8]=D_6[L]+3 verified from 47→55→63).
+The certificates include finite bases and exact min-plus matrix equalities. An
+equality T^(k+8)=T^k+3 propagates to all larger powers by multiplying by T:
+this is not extrapolation from a finite list of scalar observations.
 
-The recurrence U(n+8)−U(n)=8n+37 is for the **upper bound**, not C(n).
-Boundary feasibility does not guarantee a connected interior completion.
-The bound is attained at several listed sizes but no exact all-n formula is
-claimed.
+For all n≥35, the sixteen certified period-16 families attain U(n) identically,
+establishing C(n)=U(n) and C(n+8)−C(n)=8n+37 for every n≥35.
 
 ## Exceptional finite exclusions
 
@@ -86,6 +88,20 @@ claimed.
   these sets are disjoint, so no zero-length side can join successive corners.
   This excludes population 252. The earlier support layers are essential to
   the proof; the terminal intersection alone is not sufficient.
+- n=26: complete charge-48 support has minimum 48 at depths 5 and 6 (8 physical
+  corner patches) and minimum 52>48 at depth 7, excluding population 352 and
+  proving C(26)=351.
+- n=27: complete charge-54 support lifts from slack 2 at depth 5 (minimum 52)
+  to zero slack at depths 6–8 (minimum 54) and reaches minimum 56>54 at depth 9,
+  excluding population 378 and proving C(27)=377.
+- n=28: complete charge-52 support lifts at zero slack through depths 5–13 to
+  the depth-14 (L=0) terminal corner join, where the 4 surviving corner mappings
+  have disjoint incoming and outgoing state sets, excluding population 407 and
+  proving C(28)=406.
+- n=34: complete charge-60 support lifts at zero slack through depths 5–16 to
+  the depth-17 (L=0) terminal corner join, where the 2 surviving corner mappings
+  have minimum four-corner cycle cost 64>60, excluding population 597 and
+  proving C(34)=596 (establishing sharpness of the n≥35 threshold).
 
 Larger populations are already excluded by the general bounds. These arguments
 do not assume that deleting a live cell preserves stability.
@@ -146,8 +162,18 @@ population polynomial; k=0 is checked explicitly. Arbitrary dead padding
 embeds any such board in a larger square without changing stability or
 connectivity. The same padding observation applies to every lower witness.
 
-The brick family and U establish leading density 1/2. Neither determines the
-exact optimum for every n. The first unresolved term remains n=26.
+**Period-16 optimal all-n family.** Rectangular p-band half-density bulk tilings
+satisfy β ≤ 1 − (2/p)⌈3p/16⌉, forcing 16 | p to reach the optimal linear term
+β = 5/8. Sixteen 9-macrotile period-16 families (`data/period16_families.json`,
+`scripts/period16_generator.py`), sharing a single transpose-symmetric 16 × 16
+zero-wastage king-connected bulk (128/256 live cells) and zero-wastage adapters
+to charge-6 boundary strips, achieve C(n) = U(n) across all 16 residues mod 16
+for every k ≥ 1 (certified via k=2 full exterior-ring stability and R=1
+30-context local macrotile connectivity in
+`certificates/claims/period16_all_n_certificate.json`). Together with the
+explicit witnesses for n ≤ 50 and the 12 finite bridge boards (`n = 51..60, 63, 65`)
+in `constructions/bridge/`, this yields an exact optimal witness and proved
+value of C(n) for every positive integer n ∈ ℕ.
 
 ## Trust boundary
 

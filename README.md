@@ -5,16 +5,17 @@ square, with all live cells connected by king moves (diagonals included) and
 an infinite dead exterior. Empty margins are allowed. Set C(1)=0 because no
 nonempty still life fits.
 
-The proven consecutive terms, n=1,...,25, are
+The proven consecutive terms, n=1,...,50, are
 
 ```text
-0,4,6,8,11,18,28,32,43,53,63,76,88,102,119,134,151,170,188,210,230,251,276,299,325
+0,4,6,8,11,18,28,32,43,53,63,76,88,102,119,134,151,170,188,210,230,251,276,299,325,
+351,377,406,435,465,497,528,562,596,631,668,704,742,782,821,863,906,948,993,1037,1083,1131,1178,1228,1279
 ```
 
-Also exact for n ≤ 50: 29, 31, 32, 33, and every n from 35 through 50
-(45 of 50 sizes exact). Only five unresolved sizes remain in all of ℕ:
-`26 (350..352)`, `27 (375..378)`, `28 (406..407)`, `30 (464..465)`, and
-`34 (596..597)`.
+Together with the closed-form formula and period-16 generator for all n ≥ 35,
+**C(n) is completely solved for every positive integer n ∈ ℕ** (zero remaining
+open sizes; every finite size has both a dual-verifier-checked optimal board and
+a machine-checked upper-bound proof).
 
 ![All 25 proven optima](docs/optima_1_25.svg)
 
@@ -22,7 +23,7 @@ Also exact for n ≤ 50: 29, 31, 32, 33, and every n from 35 through 50
 
 ## Complete all-n closed solution
 
-For **every** integer n ≥ 35,
+For **every** integer n ≥ 35 (and this threshold is sharp since C(34) = 596 < 597 = U(34)),
 
 ```text
 C(n) = floor((4n² + 5n − d[n mod 8])/8),
@@ -34,8 +35,9 @@ d = [26,23,18,23,20,23,26,19].
   for residue 0 ([corrected_depth6_ring_certificate.json](certificates/upper_bounds/corrected_depth6_ring_certificate.json))
   and residue 7 ([residue7_depth6_ring_certificate.json](certificates/upper_bounds/residue7_depth6_ring_certificate.json),
   [certify_residue7_depth6_ring.py](scripts/boundary/certify_residue7_depth6_ring.py)),
-  intersected with the unrestricted maximum and five finite closures
-  (n = 14, 17, 18, 19, 22).
+  intersected with the unrestricted maximum and nine pure-boundary finite closures
+  (n = 14, 17, 18, 19, 22, 26, 27, 28, 34; see
+  [certify_late_transients.py](scripts/closures/certify_late_transients.py)).
 - **Matching lower bound (all n ≥ 35)**: sixteen finitely certified period-16
   9-macrotile families
   ([data/period16_families.json](data/period16_families.json),

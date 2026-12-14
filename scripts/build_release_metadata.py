@@ -25,7 +25,7 @@ def main():
         elif n in (10,11,13):
             method = "Block-free row-DP maximum matches a connected witness"
             files = [f"certificates/rows/n{n:02d}.json","scripts/rows/blockfree_row_dp.cpp","scripts/rows/run_row_dp.py"]
-        elif n in (14,17,18,19,22):
+        elif n in (14,17,18,19,22,26,27,28,34):
             method = "Complete finite boundary exclusion, intersected with the general upper bound"
             files = [str(p.relative_to(ROOT)) for p in sorted((ROOT/f"certificates/exact_closures/n{n}").glob("*.json"))]+common
         else:

@@ -140,7 +140,7 @@ def upper_certificate_checks() -> dict[str, bool]:
             all_residue_connected_upper(n),
         )
         formula_dominates_ledger &= row["upper_bound"] <= upper
-        if n not in {14, 17, 18, 19, 22}:
+        if n not in {14, 17, 18, 19, 22, 26, 27, 28, 34}:
             equality_outside_later_closures &= row["upper_bound"] == upper
     checks["all_bounds_through_50_respect_theorem_intersection"] = (
         formula_dominates_ledger
@@ -207,10 +207,28 @@ def exact_closure_checks() -> dict[str, bool]:
         16: 134,
         17: 151,
         18: 170,
+        26: 351,
+        27: 377,
+        28: 406,
+        30: 465,
+        34: 596,
     }.items():
         witness = verify_file(ROOT / f"constructions/n{n:02d}.json")
         checks[f"n{n}_retained_witness"] = (
             witness.valid and witness.population == population
+        )
+    for n, (opt_pop, excl_pop, term_depth) in {
+        26: (351, 352, 7),
+        27: (377, 378, 9),
+        28: (406, 407, 14),
+        34: (596, 597, 17),
+    }.items():
+        rec = load(f"certificates/exact_closures/n{n}/population{excl_pop}_exclusion.json")
+        checks[f"n{n}_excludes_population_{excl_pop}"] = (
+            rec["scope"]["n"] == n
+            and rec["conclusion"]["connected_upper_bound"] == opt_pop
+            and rec["conclusion"]["excluded_at_depth"] == term_depth
+            and not rec["conclusion"]["target_survives"]
         )
     return checks
 

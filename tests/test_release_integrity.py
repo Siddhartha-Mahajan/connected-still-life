@@ -49,3 +49,22 @@ def test_changed_witness_fails_manifest(tmp_path):
     audit.ROOT = tmp_path
     with pytest.raises(AssertionError, match="manifest"):
         audit.manifest_check()
+
+
+def test_false_late_transient_terminal_exclusion_is_detected(tmp_path):
+    shutil.copytree(ROOT/"src", tmp_path/"src")
+    shutil.copytree(ROOT/"verifiers", tmp_path/"verifiers")
+    shutil.copytree(ROOT/"scripts", tmp_path/"scripts")
+    for n, excl in ((26, 352), (27, 378), (28, 407), (34, 597)):
+        shutil.copytree(ROOT/f"certificates/exact_closures/n{n}", tmp_path/f"certificates/exact_closures/n{n}")
+    path = tmp_path/"certificates/exact_closures/n28/population407_exclusion.json"
+    record = json.loads(path.read_text())
+    # Preserve the asserted exclusion flag, but forge a self-loop of cost 12 (4*12 = 48 <= 52).
+    rows = record["terminal_certificate"]["endpoint_minima"]
+    rows[0][0] = rows[0][1]
+    rows[0][2] = 12
+    path.write_text(json.dumps(record))
+    audit = audit_module()
+    audit.ROOT = tmp_path
+    with pytest.raises(AssertionError, match="terminal L=0 join for n=28"):
+        audit.late_transients_check()

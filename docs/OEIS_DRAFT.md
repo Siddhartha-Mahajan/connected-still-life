@@ -130,3 +130,20 @@ Minor copy edits, if making another revision:
 - The upper-bound and lower-bound construction details can remain in the
   repository unless an editor asks for more. They are not required to answer
   the terminology question.
+
+## Complete all-n solution update (December 2026)
+
+Every term of `A398723` is now proved unconditionally:
+
+- **Exact terms `n = 1..50`** (`data/exact_prefix.txt`):
+  `0, 4, 6, 8, 11, 18, 28, 32, 43, 53, 63, 76, 88, 102, 119, 134, 151, 170, 188, 210, 230, 251, 276, 299, 325, 351, 377, 406, 435, 465, 497, 528, 562, 596, 631, 668, 704, 742, 782, 821, 863, 906, 948, 993, 1037, 1083, 1131, 1178, 1228, 1279`
+- **FORMULA (exact for all `n >= 35`, sharp at `a(34) = 596 < 597`)**:
+  `For n >= 35, a(n) = floor((4*n^2 + 5*n - d(n mod 8))/8), where (d(0),...,d(7)) = (26, 23, 18, 23, 20, 23, 26, 19); hence a(n) = a(n-8) + 8*n - 27 for n >= 43.`
+- **PROG (Python)**:
+  ```python
+  INIT = (0, 4, 6, 8, 11, 18, 28, 32, 43, 53, 63, 76, 88, 102, 119, 134, 151,
+          170, 188, 210, 230, 251, 276, 299, 325, 351, 377, 406, 435, 465, 497,
+          528, 562, 596)
+  D = (26, 23, 18, 23, 20, 23, 26, 19)
+  def A398723(n): return INIT[n - 1] if n <= 34 else (4*n*n + 5*n - D[n & 7]) >> 3
+  ```

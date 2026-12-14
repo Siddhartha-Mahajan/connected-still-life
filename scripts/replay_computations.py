@@ -41,7 +41,9 @@ def jobs(group, start_depth=5):
                        [b+"decompose_residue0_equality_arcs.py", "--n", str(n), "--orbit", orbit,
                         "--output", decomposition, "--verify"]]
         return prefix + [[b+s+".py", "--verify"] for s in
-                         ("build_corrected_depth6_lifts", "certify_corrected_depth6_ring")]
+                         ("build_corrected_depth6_lifts", "certify_corrected_depth6_ring", "certify_residue7_depth6_ring")]
+    if group == "late-transients":
+        return [[c+"certify_late_transients.py", "--verify"]]
     if group == "n14":
         return [[c+"n14/enumerate_all_low_slack_belts.py", "--output", str(ROOT/"build/n14_census.json"),
                  "--witness", str(ROOT/"build/n14_candidate.json")],
@@ -51,13 +53,14 @@ def jobs(group, start_depth=5):
         return [["scripts/rows/run_row_dp.py", "--full-n13"]]
     if group == "families":
         return [["scripts/certify_brick_family.py"]]+[["scripts/construction_families.py", family, "--certify-through", "80", "--output", str(ROOT/f"build/{family}.json")]
-                for family in ("pond","brick8")] + [["scripts/period54_family.py", "--certify", "--regression-through", "8", "--output", str(ROOT/"build/period54.json")]]
+                for family in ("pond","brick8")] + [["scripts/period54_family.py", "--certify", "--regression-through", "8", "--output", str(ROOT/"build/period54.json")],
+                ["scripts/period16_generator.py", "--certify"]]
     raise ValueError(group)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=("boundary","n13","n14","n17","n18","n19","n22","n22-fast","families"))
+    parser.add_argument("group", choices=("boundary","n13","n14","n17","n18","n19","n22","n22-fast","late-transients","families"))
     parser.add_argument("--start-depth", type=int, choices=range(5,12), default=5,
                         help="n22 only: resume at this depth; earlier certificates remain trusted inputs")
     parser.add_argument("--timeout", type=float, default=None, help="optional seconds per child process")
