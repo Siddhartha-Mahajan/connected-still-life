@@ -89,19 +89,25 @@ establishing C(n)=U(n) and C(n+8)−C(n)=8n+37 for every n≥35.
   This excludes population 252. The earlier support layers are essential to
   the proof; the terminal intersection alone is not sufficient.
 - n=26: complete charge-48 support has minimum 48 at depths 5 and 6 (8 physical
-  corner patches) and minimum 52>48 at depth 7, excluding population 352 and
-  proving C(26)=351.
+  corner patches). At depth 7, with straight sides of length 12, the lifted
+  support contains no ring of charge at most 48. This excludes population 352
+  and proves C(26)=351.
 - n=27: complete charge-54 support lifts from slack 2 at depth 5 (minimum 52)
-  to zero slack at depths 6–8 (minimum 54) and reaches minimum 56>54 at depth 9,
-  excluding population 378 and proving C(27)=377.
+  to zero slack at depths 6–8 (minimum 54). At depth 9, with straight sides of
+  length 9, the lifted support contains no ring of charge at most 54. This
+  excludes population 378 and proves C(27)=377.
 - n=28: complete charge-52 support lifts at zero slack through depths 5–13 to
   the depth-14 (L=0) terminal corner join, where the 4 surviving corner mappings
   have disjoint incoming and outgoing state sets, excluding population 407 and
   proving C(28)=406.
 - n=34: complete charge-60 support lifts at zero slack through depths 5–16 to
-  the depth-17 (L=0) terminal corner join, where the 2 surviving corner mappings
-  have minimum four-corner cycle cost 64>60, excluding population 597 and
-  proving C(34)=596 (establishing sharpness of the n≥35 threshold).
+  the depth-17 (L=0) terminal corner join, where no corner mapping within the
+  target is retained. This excludes population 597 and proves C(34)=596
+  (establishing sharpness of the n≥35 threshold).
+
+For n=26, 27 and 34 the stored certificates record that no ring within the
+target survives; they do not record the minimum charge of the rings above the
+target.
 
 Larger populations are already excluded by the general bounds. These arguments
 do not assume that deleting a live cell preserves stability.
