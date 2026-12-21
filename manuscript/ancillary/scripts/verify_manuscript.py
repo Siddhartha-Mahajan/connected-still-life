@@ -9,11 +9,14 @@ The script never trusts a stored population, component count, or bound.  It
 
 1. re-verifies every lower-bound board (stability on the board and its full
    dead exterior ring, one Moore component, population);
-2. rebuilds the ledger of lower and upper bounds for 2 <= n <= 50 and checks the
-   statements about exact values and open intervals made in the paper;
-3. certifies the nine band families for every repetition count k >= 1
-   (population polynomial, stability windows, finite connectivity contexts);
-4. checks the arithmetic of the uniform bound C(n) >= n(n+1)/2 - 4.
+2. rebuilds the ledger for 2 <= n <= 50 and checks the statements about the
+   exact values made in the paper;
+3. certifies the nine period-eight band families and the sixteen
+   period-sixteen families for every repetition count k >= 1 (population
+   polynomial, stability windows, finite connectivity contexts);
+4. checks that every n >= 35 is covered by a board of population U(n): a
+   ledger board, a bridge board, or a member of a period-sixteen family;
+5. checks the arithmetic of the uniform bound C(n) >= n(n+1)/2 - 4.
 
 Upper bounds come from the repository ledger ``data/bounds.json`` (its
 certificates are audited by ``scripts/audit_release.py``) and from the closed
@@ -34,7 +37,7 @@ sys.path.insert(0, str(REPO / "scripts" / "boundary"))
 from upper_bounds import ORDINARY_MAXIMUM as M  # Chu-Stuckey (2012), Table 7
 
 D8 = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
-DCORR = (26, 23, 18, 23, 20, 23, 26, 11)
+DCORR = (26, 23, 18, 23, 20, 23, 26, 19)
 LOG: list[str] = []
 
 
@@ -87,9 +90,13 @@ def check_board(grid):
     return pop, stable, comps, blocks
 
 
+BRIDGE = sorted(int(Path(q).stem[1:]) for q in glob.glob(str(REPO / "constructions" / "bridge" / "n*.json")))
+
+
 def board_path(n: int) -> Path:
-    local = ANC / "constructions" / f"n{n:02d}.json"
-    return local if local.exists() else REPO / "constructions" / f"n{n:02d}.json"
+    if n <= 50:
+        return REPO / "constructions" / f"n{n:02d}.json"
+    return REPO / "constructions" / "bridge" / f"n{n}.json"
 
 
 def load_board(n: int):
@@ -105,25 +112,15 @@ def U(n: int) -> int:
 
 def audit_ledger():
     repo_ledger = {r["n"]: r for r in json.loads((REPO / "data" / "bounds.json").read_text())["bounds"]}
-    lower, source = {}, {}
-    sizes = sorted(set(range(2, 51)) | {int(Path(p).stem[1:]) for p in glob.glob(str(ANC / "constructions" / "n*.json"))})
-    for n in sizes:
+    lower = {}
+    for n in range(2, 51):
         d = load_board(n)
         pop, stable, comps, blocks = check_board(d["grid"])
         assert stable and comps == 1, f"n={n}: board invalid"
-        assert pop == d["claimed_cells"], f"n={n}: claimed population mismatch"
+        assert pop == d["claimed_cells"] == repo_ledger[n]["lower_bound"], f"n={n}: population mismatch"
+        assert blocks == 0 or pop <= 4, f"n={n}: a connected board with a live block"
         lower[n] = pop
-        source[n] = "manuscript" if (ANC / "constructions" / f"n{n:02d}.json").exists() else "repository"
-    # The repository board is used only if no better manuscript board exists.
-    for n in range(2, 51):
-        repo_pop = repo_ledger[n]["lower_bound"]
-        rb = json.loads((REPO / "constructions" / f"n{n:02d}.json").read_text())
-        rp, rs, rc, _ = check_board(rb["grid"])
-        assert rs and rc == 1 and rp == repo_pop
-        if rp > lower[n]:
-            lower[n], source[n] = rp, "repository"
-    upper = {}
-    specials = {}
+    upper, specials = {}, {}
     for n in range(2, 51):
         up = repo_ledger[n]["upper_bound"]
         base = M[n] if n < 14 else min(M[n], U(n))
@@ -132,42 +129,48 @@ def audit_ledger():
             specials[n] = (base, up)
         upper[n] = up
     exact = [n for n in range(2, 51) if lower[n] == upper[n]]
-    openn = [n for n in range(2, 51) if lower[n] < upper[n]]
-    say(f"boards verified: {len(sizes)} boards used for the ledger (manuscript copy where it improves the repository board; sizes 53, 55, 57, 65 lie beyond the repository ledger) and all 49 repository boards")
+    say(f"boards verified: all 49 ledger boards, 2 <= n <= 50")
+    say(f"exact values, 1 <= n <= 50: count {1 + len(exact)}")
+    assert exact == list(range(2, 51)), "every size through 50 must be exact"
     say(f"sizes with upper bound below min(M,U): {sorted(specials)}")
-    say(f"exact values, 1 <= n <= 50: {[1] + exact}  (count {1 + len(exact)})")
-    say(f"open sizes, n <= 50: {openn}")
-    say(f"largest gap for 18 <= n <= 50: {max(upper[n] - lower[n] for n in range(18, 51))}")
-    # Claims of the paper.
-    assert [1] + exact == list(range(1, 26)) + [29, 31, 32, 33, 37, 39, 41, 45, 49]
-    assert [n for n in range(2, 51) if lower[n] < upper[n] and n >= 18] == openn
-    assert (lower[26], upper[26]) == (350, 352)
-    assert (lower[28], upper[28]) == (406, 407)
-    # exact values beyond the ledger: a verified board that meets U(n)
-    beyond = {}
-    for n in (53, 57, 65):
+    assert sorted(specials) == [5, 8, 10, 11, 13, 14, 17, 18, 19, 22, 26, 27, 28, 34]
+    below_m = [n for n in range(14, 51) if M[n] < U(n)]
+    say(f"sizes 14 <= n <= 50 with M(n) < U(n): {below_m}")
+    assert below_m == []
+    at_m = [n for n in range(2, 51) if lower[n] == M[n]]
+    say(f"sizes n <= 50 with C(n) = M(n): {at_m}")
+    assert at_m == [2, 3, 4, 6, 7, 9, 12, 15, 20, 23, 31, 36, 39, 44]
+    # Claims of the paper: C(n) = U(n) for 35 <= n <= 50, and the exceptions below 35.
+    short = [n for n in range(14, 51) if lower[n] < U(n)]
+    say(f"sizes 14 <= n <= 50 with C(n) < U(n): {short}")
+    assert short == [14, 17, 18, 19, 22, 26, 27, 28, 34]
+    assert all(U(n) - lower[n] == 1 for n in short)
+    assert all(lower[n] == U(n) for n in range(35, 51))
+    meet = [n for n in range(14, 35) if lower[n] == U(n)]
+    say(f"sizes 14 <= n <= 34 with C(n) = U(n): {meet}")
+    assert meet == [15, 16, 20, 21, 23, 24, 25, 29, 30, 31, 32, 33]
+    # bridge boards beyond the ledger
+    bridge = {}
+    for n in BRIDGE:
         d = load_board(n)
         pop, stable, comps, _ = check_board(d["grid"])
-        assert stable and comps == 1 and pop == U(n), f"n={n}"
-        beyond[n] = pop
-    say(f"exact values beyond the ledger (board meets U(n)): {beyond}")
-    for n in (16, 21, 24, 25, 29, 32, 33, 37, 41, 45, 49):
-        assert lower[n] == upper[n] == U(n), f"n={n}: board does not meet U(n)"
-    say("boards meet U(n) at n = 16, 21, 24, 25, 29, 32, 33, 37, 41, 45, 49, 53, 57, 65")
-    chains = [(21, 29, 37, 45, 53), (25, 33, 41, 49, 57, 65)]
-    allv = {**lower, **beyond}
-    for ch in chains:
-        for a, b in zip(ch, ch[1:]):
-            assert allv[b] - allv[a] == 8 * a + 37, (a, b)
-    say("consecutive exact values in the chains 21..53 and 25..65 differ by 8n+37")
-    cn = {n: lower[n] for n in range(2, 51)}
+        assert stable and comps == 1 and pop == d["claimed_cells"] == U(n), f"n={n}"
+        bridge[n] = pop
+    say(f"bridge boards of population U(n): n = {sorted(bridge)}")
+    assert sorted(bridge) == list(range(51, 61)) + [63, 65]
+    allv = {**lower, **bridge}
+    pairs = [n for n in sorted(allv) if n >= 35 and n + 8 in allv]
+    for n in pairs:
+        assert allv[n + 8] - allv[n] == 8 * n + 37, n
+    say(f"C(n+8) - C(n) = 8n+37 on the {len(pairs)} pairs available among the stored boards, n >= 35")
+    assert allv[42] - lower[34] == 8 * 34 + 38, "the recurrence fails at n = 34 by one cell"
+    cn = dict(lower)
     cn[1] = 0
-    for n in range(1, 24):
-        if n in cn and (cn[n] == (upper.get(n, cn[n]))):
-            assert cn[n] >= n * (n + 1) // 2 - 4, n
-    say("C(n) - n(n+1)/2 for the exact values 5 and 8: "
-        f"{cn[5] - 15} and {cn[8] - 36} (the constant 4 is sharp)")
-    # Comparison with the capped bricks (Table 6 of the paper) and the band families.
+    worst = {n: cn[n] - n * (n + 1) // 2 for n in cn}
+    assert min(worst.values()) == -4 and [n for n in worst if worst[n] == -4] == [5, 8]
+    say("C(n) - n(n+1)/2 >= -4 for 1 <= n <= 50, with equality exactly at n = 5 and n = 8")
+    assert all(U(n) >= n * (n + 1) // 2 - 4 for n in range(14, 2000))
+    # Comparison with the capped bricks (Table 6 of the paper) and the period-eight band families.
     from fractions import Fraction as Fr
     brick = {0: (Fr(-3), Fr(13)), 1: (Fr(-9, 2), Fr(5)), 2: (Fr(-5, 8), Fr(-23, 4)),
              3: (Fr(-23, 8), Fr(-87, 8)), 4: (Fr(-19, 8), Fr(19, 2)), 5: (Fr(-11, 8), Fr(51, 8)),
@@ -187,12 +190,11 @@ def audit_ledger():
     better = [n for n in range(24, 51) if lower[n] > family_pop(n)]
     equal = [n for n in range(24, 51) if lower[n] == family_pop(n)]
     assert not [n for n in range(24, 51) if lower[n] < family_pop(n)]
-    assert (len(better), len(equal)) == (20, 7)
-    say("boards exceed the capped-brick polynomial at all 29 sizes 22..50; they exceed the band-family "
-        f"value at {len(better)} of the 27 sizes 24..50 and equal it at {equal}")
-    out = {"lower": lower, "upper": upper, "source": source,
+    say("optimal boards exceed the capped-brick polynomial at all 29 sizes 22..50; they exceed the period-eight "
+        f"band-family value at {len(better)} of the 27 sizes 24..50 and equal it at {equal}")
+    out = {"lower": lower, "upper": upper,
            "special_upper": {str(k): v for k, v in specials.items()},
-           "exact_beyond_50": beyond}
+           "bridge": bridge}
     (ANC / "data" / "ledger.json").write_text(json.dumps(out, indent=1, sort_keys=True))
     return lower, upper
 
@@ -249,7 +251,7 @@ def certify_family(fam):
     seed, p = fam["seed_rows"], fam["period"]
     seed = [[1 if ch == "#" else 0 for ch in row] for row in seed]
     n0, rs, cs, R = fam["seed_n"], fam["row_start"], fam["column_start"], fam["local_radius"]
-    assert len(seed) == n0 and p == 8
+    assert len(seed) == n0 and p in (8, 16)
     assert min(rs, cs, p, n0 - rs - p, n0 - cs - p) >= 2, "every segment must have length >= 2"
     # population polynomial P(k) = A k^2 + B k + C and the deficit
     rr = {"T": (0, rs), "I": (rs, rs + p), "B": (rs + p, n0)}
@@ -260,15 +262,20 @@ def certify_family(fam):
     C = sum(pops[s] for s in ("TL", "TR", "BL", "BR"))
     assert A == p * p // 2, "bulk tile must have density 1/2"
     for k in range(1, 7):
-        g = build(seed, rs, cs, k)
+        g = build(seed, rs, cs, k, p)
         n = n0 + p * (k - 1)
         pop, stable, comps, blocks = check_board(g)
         assert (pop, stable, comps) == (A * k * k + B * k + C, True, 1), (fam["id"], k)
-        assert pop == n * (n + 1) // 2 - fam["deficit"], (fam["id"], k, pop)
+        if "deficit" in fam:
+            assert pop == n * (n + 1) // 2 - fam["deficit"], (fam["id"], k, pop)
+        else:
+            # U is a quadratic polynomial in k on a fixed residue class, so
+            # agreement at three values of k is agreement for every k.
+            assert pop == U(n), (fam["id"], k, pop, U(n))
     # stability for every k: all 3x3 windows of larger members occur at k = 2
-    w2 = windows(build(seed, rs, cs, 2))
+    w2 = windows(build(seed, rs, cs, 2, p))
     for k in range(3, 9):
-        assert windows(build(seed, rs, cs, k)) <= w2, (fam["id"], k)
+        assert windows(build(seed, rs, cs, k, p)) <= w2, (fam["id"], k)
     # connectivity for every k: finite contexts, k = 1 .. 2R+1
     tile_comps = {}
     for r in rr:
@@ -277,7 +284,7 @@ def certify_family(fam):
             tile_comps[r + c] = components_of(sub)
     all_contexts = {}
     for k in range(1, 2 * R + 5):
-        g = build(seed, rs, cs, k)
+        g = build(seed, rs, cs, k, p)
         n = len(g)
         rl = ["T"] + ["I"] * k + ["B"]
         cl = ["L"] + ["I"] * k + ["R"]
@@ -329,7 +336,7 @@ def certify_family(fam):
             assert set(ctxs) <= set(all_contexts), (fam["id"], "new context at k=", k)
         # also the whole member is connected, directly
     return dict(id=fam["id"], n0=n0, residue=fam["residue"], A=A, B=B, C=C,
-                deficit=fam["deficit"], R=R, contexts=len(all_contexts))
+                deficit=fam.get("deficit"), R=R, contexts=len(all_contexts), h=rs)
 
 
 def audit_families():
@@ -348,23 +355,45 @@ def audit_families():
     say(f"deficit vector a = {[a[r] for r in range(8)]}; improved residue-zero deficit: "
         f"{[r['deficit'] for r in rows if r['id'].startswith('large')]}")
     assert [a[r] for r in range(8)] == [4, 3, 4, 3, 4, 1, 3, 2]
-    # Uniform bound: exact small values and the families.
-    lower, upper = json.loads((ANC / "data" / "ledger.json").read_text())["lower"], None
-    small = {1: 0}
-    small.update({int(n): v for n, v in lower.items() if int(n) < 24})
-    worst = min(small[n] - n * (n + 1) // 2 for n in small)
-    assert worst == -4, worst
     assert max(a.values()) == 4
-    say("C(n) >= n(n+1)/2 - 4 for 1 <= n < 24 by the verified boards (worst case -4), "
-        "and for n >= 24 by the families (largest deficit 4).")
+    return rows
+
+
+def audit_families16():
+    fams = json.loads((ANC / "data" / "families16.json").read_text())
+    rows = []
+    for fam in fams:
+        assert fam["period"] == 16 and fam["seed_n"] % 16 == fam["residue"]
+        rec = certify_family(fam)
+        rows.append(rec)
+        say(f"family {rec['id']:7s} n0={rec['n0']:2d} h={rec['h']:2d} (A,B,C)=({rec['A']},{rec['B']},{rec['C']}) "
+            f"population=U(n) radius={rec['R']} contexts={rec['contexts']}  CERTIFIED")
+    assert sorted(r["residue"] for r in rows) == list(range(16))
+    first = {r["residue"]: r["n0"] for r in rows}
+    family_sizes = lambda n: n >= first[n % 16]
+    ledger = json.loads((ANC / "data" / "ledger.json").read_text())
+    bridge = {int(n) for n in ledger["bridge"]}
+    top = max(first.values())
+    missing = [n for n in range(35, top + 17) if not (n <= 50 or n in bridge or family_sizes(n))]
+    assert not missing, missing
+    by_family = [n for n in range(51, top + 1) if family_sizes(n)]
+    need_bridge = [n for n in range(51, top + 1) if not family_sizes(n)]
+    say(f"least member of each period-sixteen family: {sorted(first.values())}")
+    say(f"sizes 51 <= n <= {top} not in a family, covered by bridge boards: {need_bridge}")
+    assert set(need_bridge) <= bridge
+    say(f"every n >= 35 has a board of population U(n): ledger boards for 35..50, bridge boards, "
+        f"and the families for n = 57, 61, 62 and every n >= 64")
+    assert by_family[:3] == [57, 61, 62] and all(family_sizes(n) for n in range(64, 64 + 160))
     return rows
 
 
 def main() -> None:
     say("== ledger ==")
     audit_ledger()
-    say("== band families ==")
+    say("== period-eight band families ==")
     audit_families()
+    say("== period-sixteen families ==")
+    audit_families16()
     say("ALL CHECKS PASSED")
     (ANC / "AUDIT_RESULTS.txt").write_text("\n".join(LOG) + "\n")
 

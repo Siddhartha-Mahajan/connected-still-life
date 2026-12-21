@@ -65,7 +65,7 @@ Siddhartha Mahajan\\[5pt]
 \small Lossfunk Research Laboratory, Bengaluru, Karnataka, India\\[4pt]
 \scriptsize Corresponding author: \href{mailto:siddharthamahajan03@gmail.com}{\texttt{siddharthamahajan03@gmail.com}}
 }
-\date{October 2026}
+\date{December 2026}
 
 \begin{document}
 \maketitle
@@ -73,33 +73,36 @@ Siddhartha Mahajan\\[5pt]
 \begin{abstract}
 Let $C(n)$ denote the largest population of a stable Conway Life pattern in an
 $n\times n$ square whose live cells form one component under Moore adjacency;
-the exterior of the square is dead.  We determine
+the exterior of the square is dead.  We determine $C(n)$ for every $n$.  The
+first fifty values are
 \[
 \begin{aligned}
-C(1),\ldots,C(25)={}&0,4,6,8,11,18,28,32,43,53,63,76,88,\\
-&102,119,134,151,170,188,210,230,251,276,299,325
+&0,4,6,8,11,18,28,32,43,53,63,76,88,102,119,134,151,\\
+&170,188,210,230,251,276,299,325,351,377,406,435,465,497,528,562,596,\\
+&631,668,704,742,782,821,863,906,948,993,1037,1083,1131,1178,1228,1279,
 \end{aligned}
 \]
-and the further values $C(29)=435$, $C(31)=497$, $C(32)=528$,
-$C(33)=562$, $C(37)=704$, $C(39)=782$, $C(41)=863$, $C(45)=1037$,
-$C(49)=1228$, $C(53)=1434$, $C(57)=1657$, and $C(65)=2150$.  The first
-unresolved case satisfies $350\le C(26)\le352$, and every unresolved size
-$n\le50$ has a gap of at most five cells.
+and for every $n\ge35$
+\[
+ C(n)=\left\lfloor\frac{4n^2+5n-d_{n\bmod8}}8\right\rfloor,
+ \qquad
+ (d_0,\ldots,d_7)=(26,23,18,23,20,23,26,19).
+\]
+Consequently $C(n+8)=C(n)+8n+37$ for $n\ge35$ and
+$C(n)=n^2/2+5n/8+O(1)$.  The threshold is sharp: $C(34)=596$ is one less than
+the value of the formula.
 
 A live $2\times2$ block is an isolated Moore component, so every connected
 still life with more than four cells is block-free.  Combining this local
 obstruction with the Chu--Stuckey wastage identity yields finite-state
 boundary relaxations, and exact min-plus composition of edge automata and
-corner relations gives, for every $n\ge14$,
-\[
- C(n)\le \min\!\left\{M(n),
- \left\lfloor\frac{4n^2+5n-d_{n\bmod8}}8\right\rfloor\right\},
- \qquad
- (d_0,\ldots,d_7)=(26,23,18,23,20,23,26,11),
-\]
-where $M(n)$ is the unrestricted maximum.  Explicit period-eight band
-families give $C(n)\ge n(n+1)/2-4$ for every $n\ge1$, with equality of the
-constant at $n=5$ and $n=8$, and hence $\lim_{n\to\infty}C(n)/n^2=1/2$.
+corner relations gives the right-hand side as an upper bound for every
+$n\ge14$.  Nine sizes between $14$ and $34$ fall one cell short of it and are
+closed by complete finite boundary exclusions.  The matching lower bounds are
+explicit boards for $n\le60$ and $n=63$, and sixteen period-sixteen band
+families, one for each residue class modulo sixteen, for $n=61,62$ and every
+$n\ge64$.  In particular $C(n)\ge n(n+1)/2-4$ for every $n\ge1$, with equality
+exactly at $n=5$ and $n=8$.
 \end{abstract}
 
 \section{Introduction}
@@ -128,7 +131,8 @@ problem~\cite{caisc-collier,caisc-jaswal,caisc-menta,caisc-reddy,caisc-rushdi,ca
 and the ideas taken from them are summarized in \cref{app:caisc}.  All thirteen
 challenge sizes are now determined exactly.
 
-Every lower bound in this paper is an explicitly verified board.  Upper bounds
+Every lower bound in this paper is an explicitly verified board or a member of
+a certified periodic family.  Upper bounds
 come from proof-logged threshold instances, exhaustive finite-state transfers,
 or min-plus boundary certificates; no exact value is inferred from an
 unsuccessful search.
@@ -140,48 +144,45 @@ Let $C(n)$ be the connected finite-board optimum of
 \item
 \[
 \begin{aligned}
-C(1),\ldots,C(25)={}&0,4,6,8,11,18,28,32,43,53,63,76,88,\\
-&102,119,134,151,170,188,210,230,251,276,299,325.
+C(1),\ldots,C(34)={}&0,4,6,8,11,18,28,32,43,53,63,76,88,102,119,134,151,\\
+&170,188,210,230,251,276,299,325,351,377,406,435,465,497,528,562,596.
 \end{aligned}
 \]
-\item Moreover
-\[
-\begin{aligned}
-&C(29)=435,\quad C(31)=497,\quad C(32)=528,\quad C(33)=562,\\
-&C(37)=704,\quad C(39)=782,\quad C(41)=863,\quad C(45)=1037,\\
-&C(49)=1228,\quad C(53)=1434,\quad C(57)=1657,\quad C(65)=2150.
-\end{aligned}
-\]
-\item For the sixteen remaining sizes $n\le50$, namely
-$n=26,27,28,30,34,35,36,38,40,42,43,44,46,47,48,50$, the optimum lies in the
-interval of \cref{tab:bounds}.  In particular $350\le C(26)\le352$, and every
-interval has width at most five.
-\item For every $n\ge14$,
-\begin{equation}\label{eq:main-upper}
-C(n)\le \min\{M(n),U(n)\},\qquad
+\item For every $n\ge35$,
+\begin{equation}\label{eq:main-exact}
+C(n)=U(n),\qquad
 U(n)=\left\lfloor\frac{4n^2+5n-d_{n\bmod8}}8\right\rfloor,
 \end{equation}
 where
 \begin{equation}\label{eq:d-vector}
 (d_0,d_1,d_2,d_3,d_4,d_5,d_6,d_7)
-=(26,23,18,23,20,23,26,11).
+=(26,23,18,23,20,23,26,19).
 \end{equation}
+\item For every $n\ge14$,
+\begin{equation}\label{eq:main-upper}
+C(n)\le \min\{M(n),U(n)\},
+\end{equation}
+and $C(n)=U(n)$ for every $n\ge14$ except $n=14,17,18,19,22,26,27,28,34$, where
+$C(n)=U(n)-1$.
+\item For every $n\ge35$, $C(n+8)=C(n)+8n+37$, and
+$C(n)=n^2/2+5n/8+O(1)$.  Hence $\lim_{n\to\infty}C(n)/n^2=1/2$.
 \item For every $n\ge1$,
 \begin{equation}\label{eq:main-lower}
 C(n)\ge\frac{n(n+1)}2-4,
 \end{equation}
-and the constant $4$ cannot be lowered: equality holds at $n=5$ and $n=8$.
-Hence $\lim_{n\to\infty}C(n)/n^2=1/2$.
+with equality exactly at $n=5$ and $n=8$.
 \end{enumerate}
 \end{theorem}
 
 The model and the two local reductions are set up in \cref{sec:model}.
-\Cref{sec:boundary} proves the upper bound (iv) by boundary automata.
-\Cref{sec:exact} closes the exact values (i) and (ii), \cref{sec:bounds50}
-records the ledger (iii), and \cref{sec:bands} proves (v).  \Cref{sec:open}
-lists the remaining questions.  The appendices contain the CAISc provenance,
-the details of the finite closures, the repair methods, earlier construction
-families, the computational record, and an atlas of all verified boards.
+\Cref{sec:boundary} proves the upper bound (iii) by boundary automata.
+\Cref{sec:exact} closes the values (i), and \cref{sec:bounds50} records the
+values through fifty.  \Cref{sec:bands} proves the inequality in (v) by
+period-eight band families, and \cref{sec:p16} proves (ii) and (iv) by
+period-sixteen families.  \Cref{sec:open} lists remaining questions.  The
+appendices contain the CAISc provenance, the details of the finite closures,
+the repair methods, earlier construction families, the computational record,
+and an atlas of the optimal boards.
 
 \section{Finite-board model and local structure}\label{sec:model}
 
@@ -433,15 +434,31 @@ If $n\ge21$ and $n\equiv5\pmod8$, then $C(n)\le U_4(n)-1$.  If $n\ge16$ and
 $n\equiv0\pmod8$, then $C(n)\le U_3(n)-1$.
 \end{proposition}
 
+Residue seven needs a lift with positive slack.  For $n\equiv7\pmod8$ the
+depth-five rings of charge at most the depth-four target lie in a small
+support.  Every physical $6\times6$ corner patch of that support, up to the
+largest depth-five cost that such a ring allows, is lifted to all valid
+block-free $7\times7$ patches, and every supported edge to all valid depth-six
+edges, keeping every nonnegative added charge.  The lifted language contains no
+ring at the depth-four target for $n=23,31,39,47,55$, where its minimum exceeds
+the target by three, and its restricted path matrix increases entrywise by
+three from the $n=47$ phase to the $n=55$ phase.
+
+\begin{proposition}[Residue seven]\label{prop:residue7}
+If $n\ge23$ and $n\equiv7\pmod8$, then $C(n)\le U_4(n)-1$.
+\end{proposition}
+
 \begin{theorem}[Connected boundary upper bound]\label{thm:upper}
 For every $n\ge14$, $C(n)\le U(n)$ with $U$ as in \eqref{eq:main-upper} and $d$
 as in \eqref{eq:d-vector}.  Therefore $C(n)\le\min\{M(n),U(n)\}$.
 \end{theorem}
 
 \begin{proof}
-Use $U_4$ in residues $1,2,3,4,6,7$.  In residue five, subtracting one from
+Use $U_4$ in residues $1,2,3,4,6$.  In residue five, subtracting one from
 $U_4$ changes $c_5=15$ to $d_5=23$; in residue zero, subtracting one from $U_3$
-changes $b_0=18$ to $d_0=26$.  The unrestricted inequality is \cref{thm:chu}.
+changes $b_0=18$ to $d_0=26$; in residue seven, subtracting one from $U_4$
+changes $c_7=11$ to $d_7=19$ for $n\ge23$, and at $n=15$ the bound
+$U(15)=119$ is $M(15)$.  The unrestricted inequality is \cref{thm:chu}.
 \end{proof}
 
 \begin{corollary}[Upper-bound recurrence]\label{cor:U-recurrence}
@@ -455,11 +472,14 @@ is divisible by eight, so the increment passes through the floor.
 
 This is a recurrence for a proved upper bound, not for $C(n)$: boundary
 feasibility does not guarantee a connected interior completion.
+\Cref{sec:p16} shows that the bound is attained for every $n\ge35$, so the
+recurrence holds for $C(n)$ from there on.
 
 \section{Exact values}\label{sec:exact}
 
-The exact values of \cref{thm:main} are closed by the arguments of
-\cref{tab:exact-methods}.  In every row the lower bound is a verified connected
+The exact values for $n\le34$ are closed by the arguments of
+\cref{tab:exact-methods}; the values for $n\ge35$ are the subject of
+\cref{sec:p16}.  In every row the lower bound is a verified connected
 board.  The proof index of the accompanying repository~\cite{repo} records, for
 some small sizes, further independent routes: equality with $M(n)$ at
 $n=2,3,4,6,7,9$ and complete block-free row enumerations at $n=5,8,10,11$.
@@ -475,15 +495,18 @@ sizes & exact values & upper-bound mechanism \\
 \midrule
 $1$ & $0$ & a single live cell dies \\
 $2$--$11$ & $4,6,8,11,18,28,32,43,53,63$ & complete connected threshold encodings with proof-logged refutations (\cref{app:sat}) \\
-$12,15,20,23,31,39$ & $76,119,210,276,497,782$ & connected boards attain $M(n)$ \\
+$12,15,20,23,31$ & $76,119,210,276,497$ & connected boards attain $M(n)$ \\
 $13$ & $88$ & exhaustive block-free row dynamic program (\cref{app:n13}) \\
 $14$ & $102$ & complete depth-four low-wastage belt enumeration (\cref{app:n14}) \\
-$16,21,24,25,29,32,33$ & $134,230,299,325,435,528,562$ & connected boards attain $U(n)$ \\
-$37,41,45,49,53,57,65$ & $704,863,1037,1228,1434,1657,2150$ & connected boards attain $U(n)$ \\
+$16,21,24,25,29,30,32,33$ & $134,230,299,325,435,465,528,562$ & connected boards attain $U(n)$ \\
 $17$ & $151$ & depth-five equality support and zero-charge depth-six lift (\cref{app:n17}) \\
 $18$ & $170$ & depth-seven exclusion of population $171$ (\cref{app:n18}) \\
 $19$ & $188$ & depth-nine exclusion of population $189$ (\cref{app:n19}) \\
 $22$ & $251$ & depth-eleven exclusion of population $252$ (\cref{app:n22}) \\
+$26$ & $351$ & depth-seven exclusion of population $352$ (\cref{app:late}) \\
+$27$ & $377$ & depth-nine exclusion of population $378$ (\cref{app:late}) \\
+$28$ & $406$ & depth-fourteen exclusion of population $407$ (\cref{app:late}) \\
+$34$ & $596$ & depth-seventeen exclusion of population $597$ (\cref{app:late}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -491,19 +514,19 @@ $22$ & $251$ & depth-eleven exclusion of population $252$ (\cref{app:n22}) \\
 \subsection{Closures by the unrestricted optimum and by the boundary bound}
 \label{sec:closures-U}
 
-At $n=12,15,20,23,31,39$ connected boards attain
-$M(n)=76,119,210,276,497,782$, so $C(n)=M(n)$ there.  At $n=23,31,39$ the
-boundary formula is one cell weaker, since $U(23)=277$, $U(31)=498$, and
-$U(39)=783$.  Elsewhere the boundary bound is attained.
+At $n=12,15,20,23,31$ connected boards attain
+$M(n)=76,119,210,276,497$, so $C(n)=M(n)$ there; for $n=15,20,23,31$ this is
+also the value of $U(n)$.  At eight further sizes the boundary bound is
+attained and is strictly below $M(n)$.
 
 \begin{proposition}[Closure by the boundary bound]\label{prop:closure-U}
-For $n\in\{16,21,24,25,29,32,33,37,41,45,49,53,57,65\}$ there is a verified
-connected still life in $\B_n$ of population $U(n)$, so $C(n)=U(n)$:
+For $n\in\{16,21,24,25,29,30,32,33\}$ there is a verified connected still life
+in $\B_n$ of population $U(n)$, so $C(n)=U(n)$:
 \[
-\begin{array}{c|cccccccccccccc}
-n&16&21&24&25&29&32&33&37&41&45&49&53&57&65\\
+\begin{array}{c|cccccccc}
+n&16&21&24&25&29&30&32&33\\
 \hline
-C(n)&134&230&299&325&435&528&562&704&863&1037&1228&1434&1657&2150
+C(n)&134&230&299&325&435&465&528&562
 \end{array}
 \]
 \end{proposition}
@@ -515,16 +538,7 @@ component.  These properties are recomputed by the audit script of
 \cref{app:certificates}.
 \end{proof}
 
-The exact values with $n\equiv5\pmod8$, $21\le n\le53$, and with
-$n\equiv1\pmod8$, $25\le n\le65$, form the chains
-\[
- 21\to29\to37\to45\to53
- \qquad\text{and}\qquad
- 25\to33\to41\to49\to57\to65,
-\]
-in which consecutive values differ by exactly $8n+37$, the increment of $U$ in
-\cref{cor:U-recurrence}; for example $C(65)=2150=1657+8\cdot57+37$.  These are
-finite verified chains, not a proof that they continue.
+The same closure applies at every size from $35$ on; that is \cref{thm:exact}.
 
 \subsection{Specialized closures}\label{sec:special}
 
@@ -555,6 +569,14 @@ straight sides have length zero.  Verified boards of populations 170, 188, and
 component repair of the unrestricted optimum, where all 170-cell repairs have
 three components; it was recovered from the complete low-slack boundary
 language, and it is checked directly.
+\item \emph{$n=26,27,28,34$.} The same inward lifting closes the four later
+sizes at which $U(n)$ is one cell too weak.  The targets are $W=48,54,52,60$
+for the populations $352,378,407,597$.  The lifted set contains no ring within
+the target at depth seven for $n=26$ and at depth nine for $n=27$, where the
+straight sides still have lengths $12$ and $9$, and at the terminal depths
+fourteen for $n=28$ and seventeen for $n=34$, where they have length zero.
+Verified boards of populations 351, 377, 406, and 596 meet the resulting
+bounds (\cref{fig:late}).
 \end{itemize}
 
 \begin{figure}[t]
@@ -566,28 +588,33 @@ first three are optimal by the specialized closures, and $C(29)=U(29)$ by
 \label{fig:new-exact}
 \end{figure}
 
-\section{Bounds through fifty}\label{sec:bounds50}
+\begin{figure}[t]
+\centering
+\input{figures/fig_late.tex}
+\caption{Optimal boards at $n=26,27,28,34$, the four sizes above $22$ with
+$C(n)=U(n)-1$.}
+\label{fig:late}
+\end{figure}
 
-Every board in the ledger was found by exact component repair of unrestricted
-optima, large-neighbourhood optimization, local replacement rules, or the
-periodic families; these methods are described in \cref{app:repair}.  Each board
-is checked on the complete exterior ring and for a single Moore component.  Let
-$L_n$ be the population of the retained board and $\overline C(n)$ the
-strongest upper bound obtained from $M(n)$, \cref{thm:upper}, and the
-specialized closures.  \Cref{tab:bounds} gives the ledger from $n=18$ to
-$n=50$; seventeen of these sizes are exact and sixteen are open.  The retained
-boards exceed the capped-brick constructions of \cref{app:families} at every
-size $22\le n\le50$ and the band families of \cref{sec:bands} at 20 of the 27
-sizes $24\le n\le50$, equalling them at the other seven.
+\section{Values through fifty}\label{sec:bounds50}
+
+The boards of the ledger are optimal boards for $2\le n\le50$.  Search methods
+for such boards, exact component repair of unrestricted optima,
+large-neighbourhood optimization, and local replacement rules, are described in
+\cref{app:repair}.  Each board is checked on the
+complete exterior ring and for a single Moore component.  \Cref{tab:bounds}
+gives $C(n)$ from $n=18$ to $n=50$ together with $M(n)$ and $U(n)$.  The
+optimal boards exceed the capped-brick constructions of \cref{app:families} at
+every size $22\le n\le50$ and the period-eight band families of
+\cref{sec:bands} at every size $24\le n\le50$.
 
 \begin{table}[t]
 \centering
-\caption{Rigorous connected bounds for $18\le n\le50$: $L_n$ is the verified
-construction, $M(n)$ the unrestricted optimum, $U(n)$ the bound of
-\cref{thm:upper}, and $\overline C(n)$ the final upper bound.  The dagger marks
-the specialized exclusions at $n=18,19,22$.  At $n=18,20,23,28,31,36,39,44,47$
-the unrestricted optimum satisfies $M(n)\le U(n)$; elsewhere the boundary bound
-is strictly stronger.}
+\caption{The values $C(n)$ for $18\le n\le50$, with the unrestricted optimum
+$M(n)$ and the bound $U(n)$ of \cref{thm:upper}.  The dagger marks the seven
+sizes closed by specialized exclusions, where $C(n)=U(n)-1$; at every other
+size $C(n)=U(n)$.  At $n=20,23,31,36,39,44$ the connected optimum equals
+$M(n)$; elsewhere it is strictly smaller.}
 \label{tab:bounds}
 \small
 \input{tables/bounds_18_50.tex}
@@ -601,36 +628,34 @@ is strictly stronger.}
 \end{minipage}\hfill
 \begin{minipage}{.49\textwidth}
 \centering
-\input{figures/fig_gaps.tex}
+\input{figures/fig_excess.tex}
 \end{minipage}
-\caption{Left: unrestricted optimum, connected upper bound, and verified lower
-bound for $7\le n\le50$, normalized by area; filled markers are proved optima.
-Densities can exceed $1/2$ because boundary cells receive the $O(n)$ edge bonus
-of \eqref{eq:wastage}.  Right: the remaining gap $\overline C(n)-L_n$, at most
-five, attained at $n=43$ and $n=46$.}
+\caption{Left: unrestricted optimum, boundary bound, and $C(n)$ for
+$7\le n\le50$, normalized by area; open markers are the sizes with
+$C(n)=U(n)-1$.  Densities can exceed $1/2$ because boundary cells receive the
+$O(n)$ edge bonus of \eqref{eq:wastage}.  Right: $C(n)-n(n+1)/2$ for $n\le60$
+and $n=63,65$; the minimum $-4$ occurs at $n=5$ and $n=8$.}
 \label{fig:ledger}
 \end{figure}
 
-Small gaps do not by themselves indicate that a uniform formula is near.  At
-$n=28$ and $n=47$ the intervals have width one, and in both cases
-$M(n)=U(n)$, so a further cell needs either a connected board that is an
-unrestricted optimum or an exclusion beyond the present boundary language.  The
-construction-side difficulty is the compatibility of a dense periodic bulk with
-four finite caps and one global component; the upper-bound difficulty is that a
-shallow boundary relaxation need not detect a connectivity obstruction that
-occurs only after several inward layers.
+The nine sizes with $C(n)=U(n)-1$ are not singled out by the residue of $n$
+modulo eight: the residues $1,2,3,4,6$ all occur among them.  In each case a
+ring of the target charge survives the depths used for \cref{thm:upper}, so
+that relaxation does not detect the obstruction; it appears only when the lift
+is carried further inward, and at $n=22,28,34$ only at the terminal depth,
+where the four corners meet.  No such transient occurs from $n=35$ on.
 
 \section{Period-eight band families and a uniform lower bound}\label{sec:bands}
 
-Let $S$ be a binary $n_0\times n_0$ seed and let $h\ge2$ satisfy $n_0-h-8\ge2$.
-Call rows $h,\ldots,h+7$ and columns $h,\ldots,h+7$ of $S$ the \emph{bands}.  For
-$k\ge1$ put $n=n_0+8(k-1)$ and
+Let $S$ be a binary $n_0\times n_0$ seed, let $p\ge2$ be a period, and let
+$h\ge2$ satisfy $n_0-h-p\ge2$.  Call rows $h,\ldots,h+p-1$ and columns
+$h,\ldots,h+p-1$ of $S$ the \emph{bands}.  For $k\ge1$ put $n=n_0+p(k-1)$ and
 \begin{equation}\label{eq:band-index}
  f_k(i)=
  \begin{cases}
  i,&0\le i<h,\\
- h+((i-h)\bmod8),&h\le i<h+8k,\\
- i-8(k-1),&h+8k\le i<n,
+ h+((i-h)\bmod p),&h\le i<h+pk,\\
+ i-p(k-1),&h+pk\le i<n,
  \end{cases}
  \qquad
  G_k(i,j)=S\bigl(f_k(i),f_k(j)\bigr).
@@ -645,15 +670,16 @@ the four side tiles together, and in the four corner tiles together, then
  |G_k|=Ak^2+Bk+C\qquad(k\ge1).
 \end{equation}
 
-Nine seeds were found by the search methods of \cref{app:repair}; they are
-stored in \nolinkurl{ancillary/data/families.json}.  For each residue
+In this section $p=8$.  Nine seeds were found by the search methods of
+\cref{app:repair}; they are stored in
+\nolinkurl{ancillary/data/families.json}.  For each residue
 $r\in\{0,\ldots,7\}$ there is a seed of side $24+r$, and a ninth seed of side
 $40$ improves residue zero.  In every family the central $8\times8$ tile has
 half density, $A=32$ (\cref{tab:bands}).
 
 \begin{table}[t]
 \centering
-\caption{The nine band families: seed side $n_0$, band start $h$, tile counts
+\caption{The nine period-eight band families: seed side $n_0$, band start $h$, tile counts
 $A,B,C$ of \eqref{eq:band-pop}, deficit $a_r=n(n+1)/2-|G_k|$, and the radius $R$
 of the connectivity certificate.  The primed row is the ninth family.}
 \label{tab:bands}
@@ -714,7 +740,7 @@ with $n=32+8k$.
 zero-extended array at the centres of $\B_n\cup R_n$.  The caps and the band
 each have at least two lines, so three consecutive lines of $G_k$ are three
 consecutive lines of $S$, or straddle a seam between two band copies (lines
-$h+6,h+7,h$ or $h+7,h,h+1$), possibly with dead lines beyond the boundary.  The
+$h+p-2,h+p-1,h$ or $h+p-1,h,h+1$), possibly with dead lines beyond the boundary.  The
 set of such types is the same for all $k\ge2$, and a window is a pair of a row
 type and a column type, so every window of $G_k$ with $k\ge3$ occurs in $G_2$.
 Direct verification of $G_1$ and $G_2$ on $\B_n\cup R_n$ therefore proves
@@ -749,46 +775,128 @@ $k=2$ ($n=37$).  Shaded rows and columns are the repeated bands.}
 \label{fig:band-family}
 \end{figure}
 
-\begin{theorem}[Density]\label{thm:density}
-$\lim_{n\to\infty}C(n)/n^2=1/2$.  More precisely,
+The earlier families of \cref{app:families} are weaker: the pond lattice has
+density $4/9$, the capped bricks have density $1/2$ with a negative linear
+coefficient, and the period-fifty-four family has linear coefficient $13/27<1/2$.
+Together with $C(n)\le U(n)\le n^2/2+5n/8$, \cref{thm:bands} already gives
+$\lim_{n\to\infty}C(n)/n^2=1/2$, consistent with Elkies's theorem for infinite
+still lifes~\cite{elkies-1999}.  The band families of this section have linear
+coefficient $1/2$, while $U$ has linear coefficient $5/8$.  The next section
+closes this gap.
+
+\section{Period-sixteen families and the exact formula}\label{sec:p16}
+
+The band construction of \cref{sec:bands} with period $p=16$ attains the
+boundary bound.  Sixteen seeds, one for each residue $r$ of $n$ modulo sixteen,
+are stored in \nolinkurl{ancillary/data/families16.json}.  \Cref{tab:p16} lists
+the seed side $n_0\equiv r\pmod{16}$, the band start $h$, which is the same for
+rows and columns, and the tile counts.  In every family the central
+$16\times16$ tile has half density, $A=128$.
+
+\begin{table}[t]
+\centering
+\caption{The sixteen period-sixteen families: residue $r$ of $n$ modulo
+sixteen, seed side $n_0$, band start $h$, and tile counts $B$, $C$ of
+\eqref{eq:band-pop}, with $A=128$ throughout.  Every family is $1$-linked.}
+\label{tab:p16}
+\small
+\input{tables/period16_families.tex}
+\end{table}
+
+\begin{theorem}[Period-sixteen families]\label{thm:p16}
+For each of the sixteen families and every $k\ge1$, the board $G_k$ is a
+connected still life in $\B_n$, $n=n_0+16(k-1)$, of population
 \[
- \frac12\le\liminf_{n\to\infty}\frac{C(n)-n^2/2}n\le
- \limsup_{n\to\infty}\frac{C(n)-n^2/2}n\le\frac58.
+ |G_k|=128k^2+Bk+C=U(n).
 \]
 \end{theorem}
 
 \begin{proof}
-The lower bounds follow from \cref{thm:bands}, since $C(n)\ge n^2/2+n/2-4$.  The
-upper bounds follow from $C(n)\le U(n)\le n^2/2+5n/8$.
+\emph{Population.}  On a fixed residue class modulo eight the correction
+$d_{n\bmod8}$ and the remainder of $4n^2+5n-d_{n\bmod8}$ modulo eight are
+constant, so $U(n_0+16(k-1))$ is a quadratic polynomial in $k$ with leading
+coefficient $4\cdot16^2/8=128$.  By \eqref{eq:band-pop} so is $|G_k|$, and the
+two agree at $k=1,2,3$, hence for every $k$.
+
+\emph{Stability and connectivity.}  The argument in the proof of
+\cref{thm:bands} uses the period only through the seam lines.  In every seed the
+caps and the band have at least two lines, $G_1$ and $G_2$ are stable on
+$\B_n\cup R_n$, and every $3\times3$ window of $G_k$ with $k\ge3$ occurs in
+$G_2$.  Each of the sixteen families is $1$-linked, with 30 distinct contexts,
+so \cref{lem:pumping} gives connectivity for every $k$.  These checks are
+recomputed by the audit script of \cref{app:certificates}.
 \end{proof}
 
-The earlier families of \cref{app:families} are weaker: the pond lattice has
-density $4/9$, the capped bricks have density $1/2$ with a negative linear
-coefficient, and the period-fifty-four family has linear coefficient $13/27<1/2$.
-The bound \eqref{eq:uniform-lower} is not an upper bound either:
-$C(65)=2150=65\cdot66/2+5$.  Whether $C(n)-n(n+1)/2$ is bounded is open.  The
-density statement is consistent with Elkies's theorem for infinite still
-lifes~\cite{elkies-1999}.
+\begin{figure}[t]
+\centering
+\input{figures/fig_band16_family.tex}
+\caption{The period-sixteen family of residue $r=9$ at $k=1$ (the seed,
+$n_0=57$) and $k=2$ ($n=73$).  Shaded rows and columns are the repeated bands.}
+\label{fig:band16-family}
+\end{figure}
 
-\section{Open questions}\label{sec:open}
+\begin{theorem}[Exact formula]\label{thm:exact}
+For every $n\ge35$, $C(n)=U(n)$.  Equivalently,
+\[
+ C(n)=\frac{n^2}2+\frac{5n}8-c_{n\bmod8},
+ \qquad
+ (c_0,\ldots,c_7)=\left(4,\tfrac{25}8,\tfrac94,\tfrac{27}8,\tfrac52,
+ \tfrac{29}8,\tfrac{15}4,\tfrac{23}8\right),
+\]
+and $C(n+8)=C(n)+8n+37$ for every $n\ge35$.
+\end{theorem}
 
-The immediate finite problems are $350\le C(26)\le352$ and the one-cell
-intervals $406\le C(28)\le407$ and $1131\le C(47)\le1132$.
+\begin{proof}
+The upper bound is \cref{thm:upper}.  For the lower bound, a board of
+population $U(n)$ is given for $35\le n\le50$ by the ledger, and for
+$51\le n\le60$ and $n=63$ by the twelve bridge boards of the
+repository~\cite{repo}, which also cover $n=65$.  The family of residue $r$
+contains a board of every side $n\equiv r\pmod{16}$ with $n\ge n_0$, and by
+\cref{tab:p16} this covers $n=57,61,62$ and every $n\ge64$.  So every $n\ge35$
+has a connected still life of population $U(n)$ by \cref{thm:p16}.  The second
+form follows from $4n^2+5n\equiv n\pmod8$, and the recurrence from
+\cref{cor:U-recurrence}.
+\end{proof}
 
-The chains of \cref{sec:closures-U} suggest a sharper question: is
-$C(n)=U(n)$ for every $n\equiv5\pmod8$ with $n\ge21$ and every $n\equiv1\pmod8$
-with $n\ge25$?  In the other classes the optimum equals $U(n)$ at $n=16,24,32$
-and is strictly smaller at $n=14,17,18,19,22$.
+The threshold cannot be lowered: $C(34)=596=U(34)-1$, and
+$C(42)-C(34)=8\cdot34+38$.
 
-The upper expression satisfies the exact period of \cref{cor:U-recurrence}, but
-that is not a recurrence for $C(n)$: a construction pump must carry compatible
-states through all four corners, fill the enlarged interior stably, and preserve
-one component.  The band families achieve this with linear coefficient $1/2$,
-while $U$ has linear coefficient $5/8$, and the true linear coefficient is not
-known.  A natural route to an exact formula is a pair of finite transducers whose
-states record the four boundary phases together with a connectivity signature of
-the interior interface; the present boundary automata control wastage but forget
-that global information.
+\begin{corollary}[Density and the uniform bound]\label{cor:density}
+$\lim_{n\to\infty}C(n)/n^2=1/2$ and
+$\lim_{n\to\infty}\bigl(C(n)-n^2/2\bigr)/n=5/8$.  For $n\ge35$,
+\[
+ C(n)-\frac{n(n+1)}2=\left\lfloor\frac{n-d_{n\bmod8}}8\right\rfloor\ge1,
+\]
+so equality in \eqref{eq:uniform-lower} holds only at $n=5$ and $n=8$, and
+$C(n)-n(n+1)/2$ is unbounded.
+\end{corollary}
+
+\begin{proof}
+The limits follow from \cref{thm:exact}.  Since $n(n+1)/2$ is an integer,
+$U(n)-n(n+1)/2=\lfloor(n-d_{n\bmod8})/8\rfloor$, which is at least
+$\lfloor(35-26)/8\rfloor=1$ for $n\ge35$.  For $n\le34$ the values of
+\cref{thm:main} give $C(n)-n(n+1)/2\ge-4$ with equality only at $n=5$ and
+$n=8$.
+\end{proof}
+
+\section{Remarks and open questions}\label{sec:open}
+
+With \cref{thm:main} the problem for square boards is closed.
+
+The upper bounds are computational.  The boundary certificates, the nine finite
+exclusions, and the row program are exhaustive enumerations that are checked by
+replay, and no proof-assistant formalization is claimed.  A formal verification
+of the boundary automata and of the lifting would remove the dependence on the
+enumerators.
+
+Each of the nine sizes with $C(n)=U(n)-1$ was closed by its own finite
+argument, and the depth at which the target ring disappears ranges up to
+seventeen.
+We do not have a uniform argument that explains these nine sizes or why the
+last of them is $n=34$.
+
+Natural variants are rectangular $m\times n$ boards and connectivity under
+orthogonal adjacency only.  Neither is treated here.
 
 The sequence $C(n)$ appears in the On-Line Encyclopedia of Integer Sequences as
 A398723~\cite{oeis-a398723}, with the unrestricted sequence A055397 as its
@@ -994,6 +1102,16 @@ depth-six edge states, and 55,422 arcs, contains no ring at the old target for
 $n=16,24,32,40$, and from the $n=40$ phase to the $n=48$ phase the restricted
 matrix increases entrywise by three.
 
+\emph{Depth six, residue seven.}  For $n\equiv7\pmod8$ the target is the
+depth-four charge, which at $n=23,31,39,47,55$ is $42,54,66,78,90$.  The
+depth-five rings within the target use 34 physical corner patches.  These lift
+to 188 depth-six patches with 67 corner sources and 108 corner transitions.
+The lifted edge language has 759 states and 2202 arcs from $n=39$ on; at
+$n=23$ it has 707 and 1968, and at $n=31$ it has 743 and 2168.  The depth-six
+minima are $45,57,69,81,93$, three above the target in each case.  From the $n=47$ phase
+to the $n=55$ phase, and again to the $n=63$ phase, the restricted depth-five
+and depth-six path matrices increase entrywise by three.
+
 \section{Details of the specialized closures}\label{app:closures}
 
 \subsection[Threshold encodings for n <= 11]{Threshold encodings for $n\le11$}\label{app:sat}
@@ -1135,6 +1253,50 @@ distinct output states, no compatible pair exists.  The earlier layers are
 essential; the terminal incompatibility alone would not suffice.  Hence
 $C(22)=251$.
 
+\subsection[The closures at n=26, 27, 28, 34]{The closures at $n=26,27,28,34$}\label{app:late}
+
+These are the four sizes above $22$ at which $U(n)$ is one cell too weak:
+$U(n)=352,378,407,597$, with target wastage $W=2n^2+4n-4U(n)=48,54,52,60$.  The
+lifting of \cref{app:n19} is applied with these targets, starting from the
+complete depth-five census (\cref{tab:late}).
+
+At $n=26$ the depth-five minimum is already $48$.  The support has eight arcs
+at depths five and six, and at depth seven, with straight sides of length
+$12$, no ring of charge at most $48$ remains.  At $n=27$ the depth-five minimum
+is $52$, so two units of slack are carried into depth six.  From depth six on
+the minimum is $54$, and at depth nine, with straight sides of length $9$, no
+ring of charge at most $54$ remains.
+
+At $n=28$ and $n=34$ the minimum equals the target at every depth from five
+on, and the lift runs to the terminal depth $n/2$, where the straight sides
+have length zero and consecutive corners must share a state.  At $n=28$ the
+four corner mappings retained at depth fourteen have four incoming and four
+outgoing states, and the two sets are disjoint.  At $n=34$ no corner mapping
+within the target is retained at depth seventeen.
+
+Hence $C(26)=351$, $C(27)=377$, $C(28)=406$, and $C(34)=596$.  The last value
+shows that the threshold $n\ge35$ in \cref{thm:exact} cannot be lowered.
+
+\begin{table}[h]
+\centering
+\caption{Low-slack lifting at $n=26,27,28,34$: excluded population $P$, target
+wastage $W$, depth-five minimum, the depth at which no ring within the target
+remains, the straight side length there, and the numbers of physical corner
+patches retained at the intermediate depths, from depth six on.}
+\label{tab:late}
+\small
+\begin{tabularx}{\textwidth}{@{}rrrrrrX@{}}
+\toprule
+$n$ & $P$ & $W$ & depth-five minimum & final depth & side length & retained corner patches\\
+\midrule
+26 & 352 & 48 & 48 & 7 & 12 & 8\\
+27 & 378 & 54 & 52 & 9 & 9 & 31, 26, 8\\
+28 & 407 & 52 & 52 & 14 & 0 & 4, 4, 18, 20, 30, 58, 40, 20\\
+34 & 597 & 60 & 60 & 17 & 0 & 8, 4, 4, 4, 20, 28, 48, 168, 184, 80, 8\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \section{Construction and repair methods}\label{app:repair}
 
 Every lower bound is a complete binary board; the eight symmetries of the square
@@ -1162,19 +1324,11 @@ produces lower bounds and selects regions for exact optimization.
 has population 824 and component signature $776+12\cdot4$.  Sequential one-cell
 repairs give a connected board of 812 cells, a coupled radius-four optimization
 gives 814, and large-neighbourhood search gives 815.  A later search reached 817,
-and that board is the seed of the ninth band family, so $817\le C(40)\le821$.
+and that board is the seed of the ninth band family.  The optimum is
+$C(40)=821$ (\cref{tab:bounds}).
 The example shows why an unrestricted optimum is a good density seed but a poor
 connected construction: its excess population sits in components that cannot be
 joined without coordinated changes.
-
-\begin{figure}[h]
-\centering
-\input{figures/fig_open.tex}
-\caption{Verified boards at four open sizes: the first open case $n=26$, $n=28$
-one cell below the unrestricted optimum, the endpoint of the $n=40$ search, and
-$n=47$ with gap one.}
-\label{fig:open-constructions}
-\end{figure}
 
 \section{Earlier periodic families}\label{app:families}
 
@@ -1240,16 +1394,17 @@ certified interface edges to adjacent main components.
 
 \section{Computational certificates and ancillary data}\label{app:certificates}
 
-The public repository~\cite{repo} contains the verified boards for
-$2\le n\le50$, the boundary, equality-support, closure, and row certificates, two
-independent board verifiers, regeneration scripts, regression tests, and a proof
-index recording the upper-bound route for each exact value of its ledger.  The
-certificates for the small proof-logged exclusions are those distributed with the
-first version of this paper.  The directory \nolinkurl{ancillary/} accompanying
-this version contains what is new in it: the eleven boards that improve lower
-endpoints at $n=26,29,35,37,40,41,43,45,46,47,49$ (closing $n=29,37,41,45,49$),
-the boards at $n=53,55,57,65$, the nine band-family seeds, the updated ledger,
-the script that regenerates the figures and tables, and a standalone audit script.
+The public repository~\cite{repo} contains the optimal boards for
+$2\le n\le50$ and the twelve bridge boards at $n=51,\ldots,60,63,65$, the
+boundary, equality-support, closure, and row certificates, the residue-seven
+and period-sixteen certificates, two independent board verifiers, regeneration
+scripts, regression tests, and a proof index recording the upper-bound route
+for each exact value of its ledger.  The certificates for the small
+proof-logged exclusions are those distributed with the first version of this
+paper.  This version is accompanied by the directory \nolinkurl{ancillary/}.
+It contains the nine period-eight and the sixteen period-sixteen seeds, the
+ledger, the script that regenerates the figures and tables, and a standalone
+audit script.
 
 The construction verifiers recompute the Life rule and connectivity from the grid
 and do not trust stored counts.  The SAT objects are threshold statements: a
@@ -1259,18 +1414,19 @@ refutation proves it.
 Running \texttt{python3 ancillary/scripts/verify\_manuscript.py}, which uses only
 the Python standard library, recomputes the population, stability on the full
 dead ring, and connectivity of every board used here; rebuilds the ledger for
-$2\le n\le50$; checks the statements about exact values, open intervals, and the
-chains of \cref{sec:closures-U}; and certifies the nine band families as in the
-proof of \cref{thm:bands}.  It reads the upper bounds of the repository ledger
-and does not replay the boundary, row, or closure certificates, which are audited
-by the repository's own scripts.  The unrestricted maxima $M(n)$ are cited, not
-recomputed.  No proof-assistant formalization is claimed.
+$2\le n\le50$; checks the statements about the exact values, the nine sizes
+with $C(n)=U(n)-1$, and the recurrence of \cref{thm:exact} on the stored
+boards; and certifies the nine period-eight and the sixteen period-sixteen
+families as in the proofs of \cref{thm:bands,thm:p16}.  It reads the upper
+bounds of the repository ledger and does not replay the boundary, row, or
+closure certificates, which are audited and regenerated by the repository's
+own scripts.  The unrestricted maxima $M(n)$ are cited, not recomputed.  No
+proof-assistant formalization is claimed.
 
-\section{Atlas of verified boards}\label{app:atlas}
+\section{Atlas of optimal boards}\label{app:atlas}
 
-The verified board for every $n$ from $2$ to $50$, and the optimal boards at
-$n=53,57,65$.  Solid blue frames mark proved optima; dashed gray frames mark open
-sizes, labelled with the current interval.
+The optimal board for every $n$ from $2$ to $50$, and the bridge boards at
+$n=51,\ldots,60,63,65$.  Every board shown is a proved optimum.
 
 \medskip
 \input{figures/atlas.tex}

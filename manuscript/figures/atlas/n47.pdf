@@ -9,7 +9,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 476 476] /Contents 4 0 R /Resources << >> >>
 endobj
 4 0 obj
-<< /Length 12554 >>
+<< /Length 12549 >>
 stream
 0 0 0 rg
 3 463 10 10 re f
@@ -687,7 +687,7 @@ stream
 403 3 20 10 re f
 433 3 20 10 re f
 463 3 10 10 re f
-0.4 0.4 0.4 RG 5.998 w [19.99 13.33] 0 d
+0.086 0.306 0.388 RG 6.664 w [] 0 d
 3 3 470 470 re S
 endstream
 endobj
@@ -701,5 +701,5 @@ xref
 trailer
 << /Size 5 /Root 1 0 R >>
 startxref
-12826
+12821
 %%EOF

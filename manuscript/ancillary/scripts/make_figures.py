@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the TikZ/pgfplots sources of the new figures and the ledger table.
+"""Generate the TikZ/pgfplots sources of the figures, the atlas, and the tables.
 
 Standard library only.  Output goes to ``manuscript/figures`` and
 ``manuscript/tables``.  Run ``verify_manuscript.py`` first: it writes
@@ -18,11 +18,12 @@ REPO = MAN.parent
 sys.path.insert(0, str(REPO / "scripts" / "boundary"))
 from upper_bounds import ORDINARY_MAXIMUM as M  # noqa: E402
 
-DCORR = (26, 23, 18, 23, 20, 23, 26, 11)
+DCORR = (26, 23, 18, 23, 20, 23, 26, 19)
 LED = json.loads((ANC / "data" / "ledger.json").read_text())
 LOW = {int(k): v for k, v in LED["lower"].items()}
 UPP = {int(k): v for k, v in LED["upper"].items()}
 SPECIAL = {int(k): v for k, v in LED["special_upper"].items()}
+BRIDGE = {int(k): v for k, v in LED["bridge"].items()}
 
 
 def U(n):
@@ -30,9 +31,10 @@ def U(n):
 
 
 def board(n):
-    p = ANC / "constructions" / f"n{n:02d}.json"
-    if not p.exists():
+    if n <= 50:
         p = REPO / "constructions" / f"n{n:02d}.json"
+    else:
+        p = REPO / "constructions" / "bridge" / f"n{n}.json"
     return json.loads(p.read_text())["grid"]
 
 
@@ -80,10 +82,9 @@ def figure_boards(name, sizes, labels, unit_cm=4.0):
 def figure_density():
     ns = range(7, 51)
     m = " ".join(f"({n},{M[n] / n ** 2:.5f})" for n in ns)
-    u = " ".join(f"({n},{min(M[n], U(n)) / n ** 2:.5f})" for n in range(14, 51))
-    up = " ".join(f"({n},{UPP[n] / n ** 2:.5f})" for n in ns)
-    lo_open = " ".join(f"({n},{LOW[n] / n ** 2:.5f})" for n in ns if LOW[n] < UPP[n])
-    lo_exact = " ".join(f"({n},{LOW[n] / n ** 2:.5f})" for n in ns if LOW[n] == UPP[n])
+    u = " ".join(f"({n},{U(n) / n ** 2:.5f})" for n in range(14, 51))
+    at_u = " ".join(f"({n},{LOW[n] / n ** 2:.5f})" for n in ns if n < 14 or LOW[n] == U(n))
+    below = " ".join(f"({n},{LOW[n] / n ** 2:.5f})" for n in ns if n >= 14 and LOW[n] < U(n))
     tex = rf"""\begin{{tikzpicture}}
 \begin{{axis}}[width=.93\textwidth,height=6.4cm,xlabel={{$n$}},ylabel={{population$/n^2$}},
  xmin=6,xmax=51,ymin=0.495,ymax=0.585,grid=both,grid style={{black!10}},
@@ -92,38 +93,37 @@ def figure_density():
 \addplot[black!55,thick,mark=none] coordinates {{{m}}};
 \addlegendentry{{unrestricted optimum $M(n)$}}
 \addplot[black,thick,dashed,mark=none] coordinates {{{u}}};
-\addlegendentry{{$\min\{{M(n),U(n)\}}$}}
-\addplot[black,thin,mark=none] coordinates {{{up}}};
-\addlegendentry{{final upper bound $\overline C(n)$}}
-\addplot[only marks,mark=*,mark size=1.5pt,black] coordinates {{{lo_exact}}};
-\addlegendentry{{lower bound, proved optimum}}
-\addplot[only marks,mark=o,mark size=1.6pt,black] coordinates {{{lo_open}}};
-\addlegendentry{{lower bound, open size}}
+\addlegendentry{{boundary bound $U(n)$}}
+\addplot[only marks,mark=*,mark size=1.5pt,black] coordinates {{{at_u}}};
+\addlegendentry{{$C(n)$}}
+\addplot[only marks,mark=o,mark size=1.6pt,black] coordinates {{{below}}};
+\addlegendentry{{$C(n)=U(n)-1$}}
 \end{{axis}}
 \end{{tikzpicture}}
 """
     (MAN / "figures" / "fig_bounds_density.tex").write_text(tex)
 
 
-def figure_gaps():
-    ns = range(18, 51)
-    pts = " ".join(f"({n},{UPP[n] - LOW[n]})" for n in ns)
+def figure_excess():
+    vals = {1: 0, **LOW, **BRIDGE}
+    pts = " ".join(f"({n},{vals[n] - n * (n + 1) // 2})" for n in sorted(vals))
+    line = " ".join(f"({n},{n / 8 - 3.25:.3f})" for n in (35, 65))
     tex = rf"""\begin{{tikzpicture}}
-\begin{{axis}}[ybar,bar width=4.2pt,width=.88\textwidth,height=5.2cm,xlabel={{$n$}},
- ylabel={{gap $\overline C(n)-L_n$}},xmin=17,xmax=51,ymin=0,ymax=6,
- ytick={{0,1,2,3,4,5}},xtick={{18,22,...,50}},ymajorgrids=true,grid style={{black!10}},
+\begin{{axis}}[width=.88\textwidth,height=5.2cm,xlabel={{$n$}},
+ ylabel={{$C(n)-n(n+1)/2$}},xmin=0,xmax=66,ymin=-5,ymax=6,
+ ytick={{-4,-2,0,2,4}},xtick={{1,10,20,...,60}},grid=both,grid style={{black!10}},
  tick label style={{font=\footnotesize}},label style={{font=\small}}]
-\addplot[fill=black!55,draw=black!70] coordinates {{{pts}}};
+\addplot[black!45,thick,mark=none] coordinates {{{line}}};
+\addplot[only marks,mark=*,mark size=1.3pt,black] coordinates {{{pts}}};
 \end{{axis}}
 \end{{tikzpicture}}
 """
-    (MAN / "figures" / "fig_gaps.tex").write_text(tex)
+    (MAN / "figures" / "fig_excess.tex").write_text(tex)
 
 
-def figure_band():
-    import json as _j
-    fams = _j.loads((ANC / "data" / "families.json").read_text())
-    fam = next(f for f in fams if f["id"] == "base_r5")
+def figure_band(data="families.json", fam_id="base_r5", out="fig_band_family.tex", sizes=((1, 5.6), (2, 6.6))):
+    fams = json.loads((ANC / "data" / data).read_text())
+    fam = next(f for f in fams if f["id"] == fam_id)
     seed = [[1 if ch == "#" else 0 for ch in r] for r in fam["seed_rows"]]
     rs, cs, p = fam["row_start"], fam["column_start"], fam["period"]
 
@@ -136,37 +136,62 @@ def figure_band():
 
     parts = ["\\begin{tikzpicture}"]
     x = 0.0
-    for k, unit_cm in ((1, 5.6), (2, 6.6)):
+    for k, unit_cm in sizes:
         g = build(k)
         n = len(g)
         unit = unit_cm / (n + 2)
         band = ((rs, rs + p * k), (cs, cs + p * k))
         parts.append(f"\\begin{{scope}}[xshift={x:.3f}cm]")
         parts.append(tikz_board(g, f"{unit:.4f}", bands=band))
-        lab = f"$k={k}$, $n={n}$, population ${n * (n + 1) // 2 - fam['deficit']}$"
+        lab = f"$k={k}$, $n={n}$, population ${sum(map(sum, g))}$"
         parts.append(f"\\node[font=\\footnotesize] at ({unit_cm / 2 - unit:.3f},-0.45) {{{lab}}};")
         parts.append("\\end{scope}")
         x += unit_cm + 0.6
     parts.append("\\end{tikzpicture}")
-    (MAN / "figures" / "fig_band_family.tex").write_text("\n".join(parts) + "\n")
+    (MAN / "figures" / out).write_text("\n".join(parts) + "\n")
 
 
 def table_ledger():
     def row(n):
-        lo, up = LOW[n], UPP[n]
         mark = "$^{\\dagger}$" if n in SPECIAL else ""
-        return f"{n} & {lo} & {M[n]} & {U(n)} & {up}{mark} & {up - lo}"
+        assert LOW[n] == UPP[n]
+        return f"{n} & {LOW[n]}{mark} & {M[n]} & {U(n)}"
     left = list(range(18, 35))
     right = list(range(35, 51))
     lines = []
     for i, n in enumerate(left):
-        r = row(right[i]) if i < len(right) else "& & & & &"
+        r = row(right[i]) if i < len(right) else "& & &"
         lines.append(row(n) + " & & " + r + " \\\\")
-    head = "$n$ & $L_n$ & $M(n)$ & $U(n)$ & $\\overline C(n)$ & gap"
-    tex = ("\\begin{tabular}{@{}rrrrrr@{\\hspace{1.6em}}c@{\\hspace{1.6em}}rrrrrr@{}}\n\\toprule\n"
+    head = "$n$ & $C(n)$ & $M(n)$ & $U(n)$"
+    tex = ("\\begin{tabular}{@{}rlrr@{\\hspace{2.4em}}c@{\\hspace{2.4em}}rlrr@{}}\n\\toprule\n"
            + head + " & & " + head + " \\\\\n\\midrule\n" + "\n".join(lines)
            + "\n\\bottomrule\n\\end{tabular}\n")
     (MAN / "tables" / "bounds_18_50.tex").write_text(tex)
+
+
+def tile_counts(f):
+    seed = [[1 if ch == "#" else 0 for ch in r] for r in f["seed_rows"]]
+    p, rs, cs, n0 = f["period"], f["row_start"], f["column_start"], f["seed_n"]
+    rr = {"T": (0, rs), "I": (rs, rs + p), "B": (rs + p, n0)}
+    cc = {"L": (0, cs), "I": (cs, cs + p), "R": (cs + p, n0)}
+    pop = {a + b: sum(seed[i][j] for i in range(*rr[a]) for j in range(*cc[b])) for a in rr for b in cc}
+    return (pop["II"], sum(pop[s] for s in ("TI", "IL", "IR", "BI")),
+            sum(pop[s] for s in ("TL", "TR", "BL", "BR")))
+
+
+def table_families16():
+    fams = json.loads((ANC / "data" / "families16.json").read_text())
+    cells = []
+    for f in fams:
+        A, B, C = tile_counts(f)
+        assert A == 128
+        cells.append(f"{f['residue']} & {f['seed_n']} & {f['row_start']} & {B} & {C}")
+    lines = [cells[i] + " & & " + cells[i + 8] + " \\\\" for i in range(8)]
+    head = "$r$ & $n_0$ & $h$ & $B$ & $C$"
+    tex = ("\\begin{tabular}{@{}ccrrr@{\\hspace{2.4em}}c@{\\hspace{2.4em}}ccrrr@{}}\n\\toprule\n"
+           + head + " & & " + head + " \\\\\n\\midrule\n" + "\n".join(lines)
+           + "\n\\bottomrule\n\\end{tabular}\n")
+    (MAN / "tables" / "period16_families.tex").write_text(tex)
 
 
 def table_families():
@@ -238,18 +263,19 @@ def board_pdf(grid, path, exact):
 
 
 def figure_atlas():
-    """All verified boards n = 2..50 and the exact boards n = 53, 57, 65."""
-    sizes = list(range(2, 51)) + [53, 57, 65]
-    exact_beyond = {int(k): v for k, v in LED["exact_beyond_50"].items()}
+    """The optimal boards for n = 2..50 and the twelve bridge boards."""
+    sizes = list(range(2, 51)) + sorted(BRIDGE)
     folder = MAN / "figures" / "atlas"
     folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("n*.pdf"):
+        old.unlink()
     lines = []
     for idx, n in enumerate(sizes):
         g = board(n)
         pop = sum(map(sum, g))
-        exact = (n in exact_beyond) or (n <= 50 and LOW[n] == UPP[n])
-        board_pdf(g, folder / f"n{n:02d}.pdf", exact)
-        lab = f"$n={n}$: $C(n)={pop}$" if exact else f"$n={n}$: ${pop}\\le C(n)\\le{UPP[n]}$"
+        assert pop == (LOW[n] if n <= 50 else U(n))
+        board_pdf(g, folder / f"n{n:02d}.pdf", True)
+        lab = f"$n={n}$: $C(n)={pop}$"
         lines.append("\\begin{minipage}[t]{.235\\textwidth}\\centering"
                      f"\\includegraphics[width=.92\\linewidth]{{atlas/n{n:02d}.pdf}}\\\\[1pt]"
                      f"{{\\scriptsize {lab}}}\\end{{minipage}}%")
@@ -260,16 +286,20 @@ def figure_atlas():
 def main():
     (MAN / "figures").mkdir(exist_ok=True)
     (MAN / "tables").mkdir(exist_ok=True)
+    for stale in ("fig_open.tex", "fig_gaps.tex"):
+        (MAN / "figures" / stale).unlink(missing_ok=True)
     figure_boards("fig_new_exact.tex", [18, 19, 22, 29],
                   ["$n=18$, $170$", "$n=19$, $188$", "$n=22$, $251$", "$n=29$, $435$"], unit_cm=3.9)
-    figure_boards("fig_open.tex", [26, 28, 40, 47],
-                  ["$n=26$, $350$", "$n=28$, $406$", "$n=40$, $817$", "$n=47$, $1131$"], unit_cm=3.9)
+    figure_boards("fig_late.tex", [26, 27, 28, 34],
+                  [f"$n={n}$, ${LOW[n]}$" for n in (26, 27, 28, 34)], unit_cm=3.9)
     figure_density()
-    figure_gaps()
+    figure_excess()
     figure_band()
+    figure_band("families16.json", "p16_r9", "fig_band16_family.tex", sizes=((1, 6.0), (2, 7.2)))
     table_ledger()
     figure_atlas()
     table_families()
+    table_families16()
     print("figures and tables written to", MAN)
 
 
