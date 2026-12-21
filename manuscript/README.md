@@ -59,6 +59,8 @@ The paper needs the packages of the first version plus `pgfplots`.
 * Sixteen period-sixteen band families, one for each residue modulo sixteen,
   attain the upper bound. The paper's connectivity lemma and stability argument
   are reused with period 16, and the audit script certifies all sixteen.
+* The AI declaration now names Google's Gemini (Neon, Hydrogen, and Carbon),
+  run in Google Antigravity, for completing the proof in this version.
 * The open-interval ledger, the gap figure and the figure of boards at open
   sizes were removed. The section of open questions is now a short section of
   remarks.

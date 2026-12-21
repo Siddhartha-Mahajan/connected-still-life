@@ -1,4 +1,4 @@
-7baaf0f7892e716cc85016bf3671361261c0c858f195de3c8e923675a13a2673  ./README.md
+84d5f1d90712a17d2166fec04dd7959fb8ba5b80a34db2fad3e2f09e22c8be68  ./README.md
 dbda37341df6337d3440c3127d09b9d4e1c2e171dc6a1dae20bfdbdb2cfda4fc  ./ancillary/AUDIT_RESULTS.txt
 91014a5d563fb42270c301a133ff0eae91c4717379fcfe99cfffb9846d85d4a3  ./ancillary/data/families.json
 5b630df056d0a37c67725d7be5e9caada94598bbf7f8917261422ff181756b42  ./ancillary/data/families16.json
@@ -74,8 +74,8 @@ bf76df88082a2954da93957a7d2e4ac53c27ea2e891473c85b67f4c1729ef744  ./figures/fig_
 5d0634f207092295b9de4968d3d7340fbc87ccd53fa6bdd3dff1f46c093ce2f6  ./figures/fig_late.tex
 4d780a5458f6df1e91ed981c7e1fdc81b75e9c50952e7a1aa6fd8fe1a9d952d9  ./figures/fig_new_exact.tex
 35b5ba0f8f37a2c662e29166d919e1b8ac7a1a3c75411e02a17658b02bebb396  ./figures/periodic_families.pdf
-aaa8d47b08dec881c4d5e68259031ca022be4a20525625ff911241f7eb8a88ed  ./main.pdf
-68adb4e2df31c63c585edfe5a168e9ccc01b66b80f5c9c53b743f5ba19343fea  ./main.tex
+c27f8d8c928028edbf409d3410d3bbffa8b643a9fc2b416bb9a94f5888862422  ./main.pdf
+b00b6794683635b64ed86d31bcceed7943b17e6769d4cce5240e9ff6fe4b22a6  ./main.tex
 0eaa32d1abace7b909848fff115d179bf6095a7049477350842e10218d6fa2d4  ./tables/band_families.tex
 e21d291555c129abcec5b238e7a71f9e842edb5e2acc1d662391beb40bfb0236  ./tables/bounds_18_50.tex
 d1a63e1c87c9795b3659e8117254836eee16f36e94bce5fd29d30b364ac18e01  ./tables/period16_families.tex
